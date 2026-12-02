@@ -65,7 +65,7 @@ The workflow will automatically:
 - Wait for CI to pass
 - Merge the PR
 - Create signed tag
-- Trigger publish workflow
+- Push the tag, which starts the publish workflow
 
 ### Step 3: Verify Release
 
