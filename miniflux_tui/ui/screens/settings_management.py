@@ -3,10 +3,10 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from textual.app import ComposeResult
-from textual.binding import Binding
+from textual.binding import Binding, BindingType
 from textual.containers import VerticalScroll
 from textual.screen import Screen
 from textual.widgets import Footer, Header, Static
@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 class SettingsScreen(Screen):
     """Screen displaying TUI application settings."""
 
-    BINDINGS: list[Binding] = [  # type: ignore[misc,assignment]  # noqa: RUF012
+    BINDINGS: ClassVar[list[BindingType]] = [
         Binding("escape", "close", "Close"),
         Binding("q", "close", "Close"),
         Binding("i", "toggle_info_messages", "Toggle Info Messages"),

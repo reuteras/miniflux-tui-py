@@ -3,7 +3,13 @@
 
 from __future__ import annotations
 
-from typing import Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
+
+if TYPE_CHECKING:
+    from textual.geometry import Size
+    from textual.screen import Screen
+
+    from miniflux_tui.api.models import Feed
 
 
 class EntryApiClientProtocol(Protocol):
@@ -29,19 +35,24 @@ class EntryApiClientProtocol(Protocol):
         """Fetch the original HTML content for the entry."""
         raise NotImplementedError
 
+    async def update_feed(self, feed_id: int, **kwargs: Any) -> Feed:
+        """Update the feed's settings."""
+        raise NotImplementedError
+
 
 @runtime_checkable
 class EntryReaderAppProtocol(Protocol):
     """Capabilities required from the TUI application by entry reader screens."""
 
     client: EntryApiClientProtocol | None
+    size: Size
 
     def pop_screen(self) -> None:
         """Close the active screen."""
         raise NotImplementedError
 
-    def push_screen(self, screen: str) -> None:
-        """Open a new screen by name."""
+    def push_screen(self, screen: Screen[Any] | str) -> None:
+        """Open a new screen, or a registered one by name."""
         raise NotImplementedError
 
     def exit(self) -> None:

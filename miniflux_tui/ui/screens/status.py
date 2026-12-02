@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: MIT
 """Status screen showing server information and problematic feeds."""
 
-from typing import Any
+from typing import Any, ClassVar
 
 from textual.app import App, ComposeResult
-from textual.binding import Binding
+from textual.binding import Binding, BindingType
 from textual.containers import VerticalScroll
 from textual.content import Content
 from textual.screen import Screen
@@ -17,7 +17,7 @@ from miniflux_tui.utils import strip_control_chars
 class StatusScreen(Screen):
     """Screen displaying server status and feed health information."""
 
-    BINDINGS: list[Binding] = [  # type: ignore[misc,assignment]  # noqa: RUF012
+    BINDINGS: ClassVar[list[BindingType]] = [
         Binding("escape", "close", "Close"),
         Binding("q", "close", "Close"),
         Binding("r", "refresh", "Refresh Status"),
@@ -101,7 +101,7 @@ class StatusScreen(Screen):
             # Keep the app-level feed cache in sync so the header's failed-feed
             # count reflects what this screen just fetched.
             if hasattr(self.app, "feeds"):
-                self.app.feeds = self.feeds  # type: ignore[attr-defined]
+                self.app.feeds = self.feeds  # type: ignore[attr-defined]  # ty: ignore[invalid-assignment]
 
             # Update the display
             self._update_display()

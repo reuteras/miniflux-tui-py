@@ -10,10 +10,7 @@ import sys
 from pathlib import Path
 from unittest.mock import patch
 
-try:  # pragma: no cover - allow linting without pytest installed
-    import pytest
-except ImportError:  # pragma: no cover
-    pytest = None  # type: ignore[assignment]
+import pytest
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 if str(ROOT_DIR) not in sys.path:
@@ -22,9 +19,7 @@ if str(ROOT_DIR) not in sys.path:
 try:
     config_module = importlib.import_module("miniflux_tui.config")
 except ImportError as exc:  # pragma: no cover
-    if pytest is not None:
-        pytest.skip(f"miniflux_tui.config not available: {exc}", allow_module_level=True)
-    raise
+    pytest.skip(f"miniflux_tui.config not available: {exc}", allow_module_level=True)
 
 Config = config_module.Config
 ConfigurationError = config_module.ConfigurationError

@@ -79,15 +79,19 @@ uv run ruff check .              # Lint
 uv run ruff format .             # Format
 uv run pyright                   # Type check
 uv run mypy miniflux_tui tests   # Type check (CI's second checker)
+uv run ty check                  # Type check (CI's third checker; paths in pyproject.toml)
 uv run pytest tests              # Run tests
 ```
 
 **Linting and CI failures:**
 
-When any linter or type checker (ruff, pyright, mypy via the `Lint Code Base` GitHub Action, etc.) reports an error, fix it. Do not spend effort determining which commit or model introduced the error, whether it predates the current change, or whether it's "in scope" for the current task — that investigation is a waste of resources and the answer never changes what needs to happen next.
+When any linter or type checker (ruff, pyright, mypy, ty, etc.) reports an error, fix it. Do not spend effort determining which commit or model introduced the error, whether it predates the current change, or whether it's "in scope" for the current task — that investigation is a waste of resources and the answer never changes what needs to happen next.
 Fix what's reported, verify the fix locally with the relevant tool, and move on. If a genuinely large body of pre-existing errors surfaces (e.g. a linter newly enabled or newly run against untouched files), fix all of them rather than only the files touched by the current change, unless the user says otherwise.
 
-Note: CI runs both `pyright` and `mypy` via super-linter check in `.github/workflows/linter.yml`. The two checkers disagree on some patterns (e.g. `BINDINGS` list typing on `Screen` subclasses) — a fix for one must not regress the other. Always verify both after touching type annotations.
+Note: CI runs three type checkers, all in `.github/workflows/test.yml`: `pyright` (in the test job), and `mypy` and `ty` (own jobs).
+They disagree on some patterns — a fix for one must not regress the others. Always verify all three after touching type annotations.
+ty does not read mypy's error codes, so where a suppression is really needed, add `# ty: ignore[<rule>]` next to the `# type: ignore[<code>]`.
+Type `BINDINGS` as `ClassVar[list[BindingType]]`, like Textual's base class.
 
 **Commit message format:**
 
@@ -165,7 +169,7 @@ Permitted schemes for user-facing URLs: `http`, `https`, `mailto`. Relative URLs
 - **Markdown**: No bare URLs — use `[text](url)` link syntax
 - **Target Python**: 3.11+
 - **Linting**: ruff — see `pyproject.toml` for full rule set
-- **Type checking**: pyright (standard mode) and mypy (CI's second checker; see note above)
+- **Type checking**: pyright (standard mode), mypy and ty (see note above)
 - **Testing**: pytest, minimum 60% coverage
 - **Commit signing**: Required (SSH with 1Password)
 

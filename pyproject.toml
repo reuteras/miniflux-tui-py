@@ -45,6 +45,7 @@ dev = [
     "ruff>=0.6.0",
     "pyright>=1.1.0",
     "mypy>=2.3.1",
+    "ty>=1.0.0",
     "pylint>=4.0.2",
     "pytest-benchmark>=4.0.0",
     "pyscn>=1.32.5",
@@ -79,6 +80,7 @@ dev = [
     "pytest-cov>=4.0.0",
     "pyright>=1.1.0",
     "mypy>=2.3.1",
+    "ty>=1.0.0",
     "pyscn>=1.32.5",
 ]
 docs = ["zensical>=0.0.43", "mkdocstrings[python]>=0.30.1"]
@@ -94,6 +96,19 @@ check_untyped_defs = true
 # atheris (fuzz group) ships no type stubs
 module = "atheris"
 ignore_missing_imports = true
+
+[tool.ty.environment]
+python-version = "3.11"
+
+[tool.ty.src]
+include = ["miniflux_tui", "tests", "fuzz"]
+
+[tool.ty.analysis]
+# atheris (fuzz group) ships no type stubs
+allowed-unresolved-imports = ["atheris"]
+
+[tool.ty.terminal]
+error-on-warning = true
 
 [tool.ruff]
 line-length = 140

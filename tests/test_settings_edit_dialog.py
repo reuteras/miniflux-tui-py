@@ -1,9 +1,19 @@
 # SPDX-License-Identifier: MIT
 """Tests for SettingsEditDialog."""
 
+from typing import cast
+from unittest.mock import patch
+
 from textual.app import App
+from textual.binding import Binding
+from textual.screen import Screen
 
 from miniflux_tui.ui.screens.settings_edit_dialog import SettingsEditDialog
+
+
+def _bindings(screen: Screen) -> list[Binding]:
+    """Return the screen's Binding objects (BINDINGS may also hold plain tuples)."""
+    return [b for b in screen.BINDINGS if isinstance(b, Binding)]
 
 
 class SettingsEditTestApp(App):
@@ -37,7 +47,7 @@ class TestSettingsEditDialogInitialization:
     def test_dialog_has_bindings(self) -> None:
         """Test that dialog has proper key bindings."""
         dialog = SettingsEditDialog({})
-        binding_keys = [binding.key for binding in dialog.BINDINGS]
+        binding_keys = [binding.key for binding in _bindings(dialog)]
         assert "escape" in binding_keys
 
 
@@ -73,45 +83,29 @@ class TestSettingsEditDialogActions:
         app = SettingsEditTestApp()
 
         async with app.run_test():
-            dialog = app.screen
+            dialog = cast(SettingsEditDialog, app.screen)
 
-            # Mock dismiss to capture result
-            captured_result = []
-
-            def mock_dismiss(value):
-                captured_result.append(value)
-                # Don't call original to avoid actual dismissal
-
-            dialog.dismiss = mock_dismiss  # type: ignore[method-assign, assignment]
-
-            # Trigger cancel action
-            dialog.action_cancel()  # type: ignore[attr-defined]
+            # Mock dismiss to capture the result without dismissing
+            with patch.object(dialog, "dismiss") as mock_dismiss:
+                dialog.action_cancel()
 
             # Should dismiss with None
-            assert len(captured_result) == 1
-            assert captured_result[0] is None
+            mock_dismiss.assert_called_once_with(None)
 
     async def test_save_gathers_settings(self) -> None:
         """Test that save button gathers all settings."""
         app = SettingsEditTestApp()
 
         async with app.run_test():
-            dialog = app.screen
+            dialog = cast(SettingsEditDialog, app.screen)
 
-            # Mock dismiss to capture result
-            captured_result = []
+            # Mock dismiss to capture the result without dismissing
+            with patch.object(dialog, "dismiss") as mock_dismiss:
+                dialog.action_save()
 
-            def mock_dismiss(value):
-                captured_result.append(value)
-
-            dialog.dismiss = mock_dismiss  # type: ignore[method-assign, assignment]
-
-            # Trigger save action
-            dialog.action_save()  # type: ignore[attr-defined]
-
-            # Should have captured settings
-            assert len(captured_result) == 1
-            settings = captured_result[0]
+            # Should have dismissed once with the gathered settings
+            mock_dismiss.assert_called_once()
+            settings = mock_dismiss.call_args.args[0]
             assert isinstance(settings, dict)
             assert "timezone" in settings
             assert "language" in settings

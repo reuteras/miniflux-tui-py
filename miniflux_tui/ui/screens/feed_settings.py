@@ -580,8 +580,10 @@ class FeedSettingsScreen(Screen):
 
         # Load categories from API
         try:
-            if hasattr(self.app, "client") and self.app.client:  # type: ignore[attr-defined]
-                self.categories = await self.app.client.get_categories()  # type: ignore[attr-defined]
+            # Not every app has a client (the protocol doesn't require one)
+            client = getattr(self.app, "client", None)
+            if client:
+                self.categories = await client.get_categories()
                 # Update the Select widget with loaded categories
                 self._update_category_selector()
         except Exception:  # noqa: S110
@@ -800,7 +802,7 @@ class FeedSettingsScreen(Screen):
 
         # Check if the focused widget or its parent is a rule field
         widget = focused
-        rule_type = None
+        rule_type: str | None = None
 
         # Check the focused widget itself
         if widget.id and widget.id in rule_field_mapping:
@@ -808,7 +810,7 @@ class FeedSettingsScreen(Screen):
         else:
             # Check parent widgets
             parent = widget.parent
-            while parent and not rule_type:
+            while parent:
                 if parent.id and parent.id in rule_field_mapping:
                     rule_type = rule_field_mapping[parent.id]
                     break
@@ -837,11 +839,12 @@ class FeedSettingsScreen(Screen):
         The URL format is: <SERVER_URL>/feed/<feed_id>/entries
         """
         # Get server URL from app config
-        if not hasattr(self.app, "config") or not self.app.config:  # type: ignore[attr-defined]
+        config = getattr(self.app, "config", None)
+        if not config:
             self._show_message("Error: App configuration not available", severity="error")
             return
 
-        server_url = self.app.config.server_url  # type: ignore[attr-defined]
+        server_url = config.server_url
         if not server_url:
             self._show_message("Error: Server URL not configured", severity="error")
             return
@@ -877,7 +880,8 @@ class FeedSettingsScreen(Screen):
             return
 
         # Second press - proceed with deletion
-        if not hasattr(self.app, "client") or not self.app.client:  # type: ignore[attr-defined]
+        client = getattr(self.app, "client", None)
+        if not client:
             self._show_message("✗ Error: API client not available", severity="error")
             self._delete_confirmed = False
             return
@@ -888,7 +892,7 @@ class FeedSettingsScreen(Screen):
         self._show_message("🗑️  Deleting feed...", severity="info")
 
         try:
-            await self.app.client.delete_feed(self.feed_id)  # type: ignore[attr-defined]
+            await client.delete_feed(self.feed_id)
             self._show_message(
                 f"✓ Feed '{self.feed.title}' deleted successfully",
                 severity="success",

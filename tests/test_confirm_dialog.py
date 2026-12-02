@@ -1,7 +1,15 @@
 # SPDX-License-Identifier: MIT
 """Tests for ConfirmDialog screen."""
 
+from textual.binding import Binding
+from textual.screen import Screen
+
 from miniflux_tui.ui.screens.confirm_dialog import ConfirmDialog
+
+
+def _bindings(screen: Screen) -> list[Binding]:
+    """Return the screen's Binding objects (BINDINGS may also hold plain tuples)."""
+    return [b for b in screen.BINDINGS if isinstance(b, Binding)]
 
 
 class TestConfirmDialogInitialization:
@@ -68,7 +76,7 @@ class TestConfirmDialogCompose:
             title="Confirm",
             message="Proceed?",
         )
-        binding_keys = [b.key for b in dialog.BINDINGS]  # type: ignore[union-attr]
+        binding_keys = [b.key for b in _bindings(dialog)]
         assert "y" in binding_keys
         assert "n" in binding_keys
         assert "enter" in binding_keys
@@ -185,8 +193,8 @@ class TestConfirmDialogIntegration:
             title="Confirm",
             message="Proceed?",
         )
-        assert len(dialog.BINDINGS) == 4  # type: ignore[attr-defined]
-        assert all(binding.key in ["y", "n", "enter", "escape"] for binding in dialog.BINDINGS)  # type: ignore[union-attr]
+        assert len(dialog.BINDINGS) == 4
+        assert all(binding.key in ["y", "n", "enter", "escape"] for binding in _bindings(dialog))
 
     def test_confirm_dialog_yes_shortcut(self) -> None:
         """Test ConfirmDialog has 'y' for yes shortcut."""
@@ -194,9 +202,9 @@ class TestConfirmDialogIntegration:
             title="Confirm",
             message="Proceed?",
         )
-        yes_bindings = [b for b in dialog.BINDINGS if b.key == "y"]  # type: ignore[union-attr]
+        yes_bindings = [b for b in _bindings(dialog) if b.key == "y"]
         assert len(yes_bindings) == 1
-        assert "confirm" in yes_bindings[0].action  # type: ignore[union-attr]
+        assert "confirm" in yes_bindings[0].action
 
     def test_confirm_dialog_no_shortcut(self) -> None:
         """Test ConfirmDialog has 'n' for no shortcut."""
@@ -204,9 +212,9 @@ class TestConfirmDialogIntegration:
             title="Confirm",
             message="Proceed?",
         )
-        no_bindings = [b for b in dialog.BINDINGS if b.key == "n"]  # type: ignore[union-attr]
+        no_bindings = [b for b in _bindings(dialog) if b.key == "n"]
         assert len(no_bindings) == 1
-        assert "cancel" in no_bindings[0].action  # type: ignore[union-attr]
+        assert "cancel" in no_bindings[0].action
 
     def test_confirm_dialog_escape_closes(self) -> None:
         """Test ConfirmDialog escape key cancels."""
@@ -214,9 +222,9 @@ class TestConfirmDialogIntegration:
             title="Confirm",
             message="Proceed?",
         )
-        escape_bindings = [b for b in dialog.BINDINGS if b.key == "escape"]  # type: ignore[union-attr]
+        escape_bindings = [b for b in _bindings(dialog) if b.key == "escape"]
         assert len(escape_bindings) == 1
-        assert "cancel" in escape_bindings[0].action  # type: ignore[union-attr]
+        assert "cancel" in escape_bindings[0].action
 
     def test_confirm_dialog_custom_button_labels_are_used(self) -> None:
         """Test custom button labels are actually used."""

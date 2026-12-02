@@ -34,6 +34,10 @@ jobs:
         uses: super-linter/super-linter/slim@2da136927bd4a73596db63044b504547c62cb854 # v9.0.0
         env:
           DEFAULT_BRANCH: main
+          # Use the repo's own configs, not super-linter's templates
+          LINTER_RULES_PATH: .
+          MARKDOWN_CONFIG_FILE: .markdownlint.json
+          YAML_CONFIG_FILE: .yaml-lint.yml
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VALIDATE_ALL_CODEBASE: false
           VALIDATE_BIOME_FORMAT: false
@@ -42,6 +46,10 @@ jobs:
           VALIDATE_JSON_PRETTIER: false
           VALIDATE_MARKDOWN_PRETTIER: false
           VALIDATE_NATURAL_LANGUAGE: false
+          # The hooks run on every commit, and markdownlint, YAML, editorconfig
+          # and gitleaks run here on their own; inside super-linter npm also
+          # refuses to install the markdownlint-cli hook from git (EALLOWGIT)
+          VALIDATE_PRE_COMMIT: false
           VALIDATE_PYTHON_BLACK: false
           VALIDATE_PYTHON_FLAKE8: false
           VALIDATE_PYTHON_ISORT: false

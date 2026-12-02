@@ -8,9 +8,15 @@ from unittest.mock import MagicMock
 
 import pytest
 from textual.binding import Binding
+from textual.screen import Screen
 
 from miniflux_tui.api.models import Entry, Feed
 from miniflux_tui.ui.screens.entry_reader import EntryReaderScreen
+
+
+def _bindings(screen: Screen) -> list[Binding]:
+    """Return the screen's Binding objects (BINDINGS may also hold plain tuples)."""
+    return [b for b in screen.BINDINGS if isinstance(b, Binding)]
 
 
 @pytest.fixture
@@ -288,13 +294,13 @@ class TestEntryReaderScreenBindings:
         """Test all bindings are Binding objects."""
         screen = EntryReaderScreen(entry=sample_entry)
 
-        for binding in screen.BINDINGS:
+        for binding in _bindings(screen):
             assert isinstance(binding, Binding)
 
     def test_has_scroll_bindings(self, sample_entry):
         """Test screen has scroll key bindings."""
         screen = EntryReaderScreen(entry=sample_entry)
-        binding_keys = [b.key for b in screen.BINDINGS]  # type: ignore[attr-defined]
+        binding_keys = [b.key for b in _bindings(screen)]
         # Should have j and k for scrolling
         assert "j" in binding_keys or "k" in binding_keys
 
@@ -723,14 +729,14 @@ class TestEntryReaderScreenIntegration:
     def test_bindings_include_navigation_keys(self, sample_entry):
         """Test bindings include J and K for navigation."""
         screen = EntryReaderScreen(entry=sample_entry)
-        binding_keys = [b.key for b in screen.BINDINGS]  # type: ignore[attr-defined]
+        binding_keys = [b.key for b in _bindings(screen)]
         assert "J" in binding_keys  # Next entry
         assert "K" in binding_keys  # Previous entry
 
     def test_bindings_include_scroll_keys(self, sample_entry):
         """Test bindings include j and k for scrolling."""
         screen = EntryReaderScreen(entry=sample_entry)
-        binding_keys = [b.key for b in screen.BINDINGS]  # type: ignore[attr-defined]
+        binding_keys = [b.key for b in _bindings(screen)]
         assert "j" in binding_keys  # Scroll down
         assert "k" in binding_keys  # Scroll up
 
@@ -1296,7 +1302,7 @@ class TestEntryReaderLinkNavigation:
     def test_link_navigation_bindings_exist(self, sample_entry):
         """Test link navigation key bindings are configured."""
         screen = EntryReaderScreen(entry=sample_entry)
-        binding_keys = [b.key for b in screen.BINDINGS]  # type: ignore[attr-defined]
+        binding_keys = [b.key for b in _bindings(screen)]
 
         # Check for link navigation bindings
         assert "tab" in binding_keys

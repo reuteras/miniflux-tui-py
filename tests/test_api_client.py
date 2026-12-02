@@ -906,7 +906,9 @@ class TestMinifluxClientFeedMethods:
             mock_client = MagicMock()
             mock_base_class.return_value = mock_client
 
-            mock_client.create_feed.return_value = {
+            # The real API returns only the new feed's ID
+            mock_client.create_feed.return_value = 1
+            mock_client.get_feed.return_value = {
                 "id": 1,
                 "title": "Test Feed",
                 "site_url": "https://example.com",
@@ -918,6 +920,7 @@ class TestMinifluxClientFeedMethods:
 
             assert feed.title == "Test Feed"
             mock_client.create_feed.assert_called_once_with("https://example.com/feed")
+            mock_client.get_feed.assert_called_once_with(1)
 
     @pytest.mark.asyncio
     async def test_create_feed_with_category(self):
@@ -926,7 +929,9 @@ class TestMinifluxClientFeedMethods:
             mock_client = MagicMock()
             mock_base_class.return_value = mock_client
 
-            mock_client.create_feed.return_value = {
+            # The real API returns only the new feed's ID
+            mock_client.create_feed.return_value = 1
+            mock_client.get_feed.return_value = {
                 "id": 1,
                 "title": "Test Feed",
                 "site_url": "https://example.com",
@@ -938,6 +943,7 @@ class TestMinifluxClientFeedMethods:
 
             assert feed.title == "Test Feed"
             mock_client.create_feed.assert_called_once_with("https://example.com/feed", category_id=5)
+            mock_client.get_feed.assert_called_once_with(1)
 
     @pytest.mark.asyncio
     async def test_update_feed(self):
