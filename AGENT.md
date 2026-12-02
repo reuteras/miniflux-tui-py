@@ -88,7 +88,10 @@ uv run pytest tests              # Run tests
 When any linter or type checker (ruff, pyright, mypy, ty, etc.) reports an error, fix it. Do not spend effort determining which commit or model introduced the error, whether it predates the current change, or whether it's "in scope" for the current task — that investigation is a waste of resources and the answer never changes what needs to happen next.
 Fix what's reported, verify the fix locally with the relevant tool, and move on. If a genuinely large body of pre-existing errors surfaces (e.g. a linter newly enabled or newly run against untouched files), fix all of them rather than only the files touched by the current change, unless the user says otherwise.
 
-Note: CI runs three type checkers, all in `.github/workflows/test.yml`: `pyright` (in the test job), and `mypy` and `ty` (own jobs). They disagree on some patterns — a fix for one must not regress the others. Always verify all three after touching type annotations. ty does not read mypy's error codes, so where a suppression is really needed, add `# ty: ignore[<rule>]` next to the `# type: ignore[<code>]`. Type `BINDINGS` as `ClassVar[list[BindingType]]`, like Textual's base class.
+Note: CI runs three type checkers, all in `.github/workflows/test.yml`: `pyright` (in the test job), and `mypy` and `ty` (own jobs).
+They disagree on some patterns — a fix for one must not regress the others. Always verify all three after touching type annotations.
+ty does not read mypy's error codes, so where a suppression is really needed, add `# ty: ignore[<rule>]` next to the `# type: ignore[<code>]`.
+Type `BINDINGS` as `ClassVar[list[BindingType]]`, like Textual's base class.
 
 **Commit message format:**
 
