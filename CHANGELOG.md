@@ -5,7 +5,42 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.8.24] - 2026-11-26
+## [0.8.25] - 2026-12-02
+
+### CI/CD
+
+- run Renovate with a GitHub App token instead of BOT_TOKEN
+- adapt release signing to cosign v3
+- Patch release when a Dependabot security PR is merged (#921)
+- use the GitHub App token in the release workflow (#927)
+
+### MAINTENANCE
+
+- update dependency sigstore/cosign to v2.6.5
+- update dependency orhun/git-cliff to v2.14.2
+- update dependency anchore/syft to v1.57.2
+- update dependency sigstore/cosign to v3
+- bump actions/create-github-app-token 🤖
+- bump https://github.com/astral-sh/ruff-pre-commit 🤖
+- bump the actions-deps group with 3 updates (#918) 🤖
+- bump the package-dev-deps group with 3 updates (#919) 🤖
+- bump markdownify (#920) 🤖
+- bump zensical (#922) 🤖
+- bump https://github.com/igorshubovych/markdownlint-cli (#923) 🤖
+- update dependency sigstore/cosign to v3.1.5 (#924)
+- bump the actions-deps group with 4 updates (#925) 🤖
+
+
+
+#### Contributors
+
+Thank you to everyone who contributed to this release!
+
+**Humans:** 👤 Peter Reuterås
+
+**AI & Automation:** 🤖 Claude (AI Assistant), dependabot[bot] (Dependencies)
+
+## [v0.8.24] - 2026-11-26
 
 ### BUG FIXES
 
@@ -28,6 +63,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - bump the pre-commit-deps group with 2 updates (#902)
 - bump renovatebot/github-action 🤖
 - bump astral-sh/setup-uv 🤖
+- Release v0.8.24 (#907)
 
 
 
@@ -353,6 +389,10 @@ Thank you to everyone who contributed to this release!
 
 ## [v0.8.8] - 2026-05-31
 
+### BUG FIXES
+
+- history items stay on screen after g+u/g+b (#830)
+
 ### MAINTENANCE
 
 - Release v0.8.8 (#831)
@@ -372,7 +412,6 @@ Thank you to everyone who contributed to this release!
 ### BUG FIXES
 
 - Update git-cliff to v2.13.1 in release workflow
-- history items stay on screen after g+u/g+b (#830)
 
 ### MAINTENANCE
 
@@ -1543,11 +1582,13 @@ Thank you to everyone who contributed to this release!
 
 ### FEATURES
 
+- publish standalone binaries
 - load api token via password command (#177)
 - load api token via password command (#178)
 
 ### MAINTENANCE
 
+- Release v0.4.9
 - sync uv metadata after release
 - align uv lockfile with project version
 - refresh container base image tooling
@@ -1567,21 +1608,11 @@ Thank you to everyone who contributed to this release!
 
 **AI & Automation:** 🤖 Claude (AI Assistant), dependabot[bot] (Dependencies), renovate[bot] (Dependencies)
 
-## [v0.4.9] - 2025-10-28
-
-### CI/CD
-
-- align container image publishing
-
-### FEATURES
-
-- publish signed container image
-- publish standalone binaries
+## [v0.4.11] - 2025-10-28
 
 ### MAINTENANCE
 
-- Release v0.4.9
-- Release v0.4.9
+- Release v0.4.11
 
 
 
@@ -1593,11 +1624,19 @@ Thank you to everyone who contributed to this release!
 
 **AI & Automation:** 🤖 Claude (AI Assistant)
 
-## [v0.4.11] - 2025-10-28
+## [v0.4.9] - 2025-10-28
+
+### CI/CD
+
+- align container image publishing
+
+### FEATURES
+
+- publish signed container image
 
 ### MAINTENANCE
 
-- Release v0.4.11
+- Release v0.4.9
 
 
 
@@ -1951,6 +1990,10 @@ Thank you to everyone who contributed to this release!
 
 ## [v0.2.8] - 2025-10-25
 
+### BUG FIXES
+
+- Resolve linting errors and navigation persistence bug
+
 ### MAINTENANCE
 
 - Release v0.2.8
@@ -1975,7 +2018,6 @@ Thank you to everyone who contributed to this release!
 - Restore ListView focus when returning from entry reader
 - Resolve markdown linting errors and prevent IndexError on entry list screen
 - Defer ListView focus and cursor restoration to prevent navigation hang in grouped mode
-- Resolve linting errors and navigation persistence bug
 - Resolve linting errors and navigation persistence bug
 - Properly restore cursor position to entry in grouped mode
 - Don't reset cursor index to 0 in _populate_list
