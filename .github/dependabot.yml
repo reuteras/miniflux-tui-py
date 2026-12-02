@@ -10,10 +10,10 @@ updates:
       time: "03:00"
     open-pull-requests-limit: 5
     ignore:
+      # atheris requires clang/libfuzzer to build from source
+      # It's only used for optional fuzzing (not production)
+      # CIFuzz workflow has proper build tools configured
       - dependency-name: "atheris"
-        # atheris requires clang/libfuzzer to build from source
-        # It's only used for optional fuzzing (not production)
-        # CIFuzz workflow has proper build tools configured
     groups:
       # Security fixes for runtime dependencies. Reviewed and merged by hand;
       # merging triggers a patch release (security-release.yml).
