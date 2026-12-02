@@ -46,6 +46,10 @@ jobs:
           VALIDATE_JSON_PRETTIER: false
           VALIDATE_MARKDOWN_PRETTIER: false
           VALIDATE_NATURAL_LANGUAGE: false
+          # The hooks run on every commit, and markdownlint, YAML, editorconfig
+          # and gitleaks run here on their own; inside super-linter npm also
+          # refuses to install the markdownlint-cli hook from git (EALLOWGIT)
+          VALIDATE_PRE_COMMIT: false
           VALIDATE_PYTHON_BLACK: false
           VALIDATE_PYTHON_FLAKE8: false
           VALIDATE_PYTHON_ISORT: false
