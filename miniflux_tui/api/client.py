@@ -372,12 +372,13 @@ class MinifluxClient:
         if category_id is not None:
             kwargs["category_id"] = category_id
 
-        response = await self._call_with_retry(
+        # The API returns only the new feed's ID, so fetch the full feed
+        feed_id = await self._call_with_retry(
             self.client.create_feed,
             feed_url,
             **kwargs,
         )
-        return Feed.from_dict(response)  # type: ignore[arg-type]
+        return await self.get_feed(feed_id)
 
     async def update_feed(
         self,
