@@ -5,10 +5,16 @@ import inspect
 from unittest.mock import patch
 
 from textual.app import App, ComposeResult
+from textual.binding import Binding
 from textual.screen import Screen
 from textual.widgets import Static
 
 from miniflux_tui.ui.screens.help import HelpScreen
+
+
+def _bindings(screen: Screen) -> list[Binding]:
+    """Return the screen's Binding objects (BINDINGS may also hold plain tuples)."""
+    return [b for b in screen.BINDINGS if isinstance(b, Binding)]
 
 
 class DummyApp(App):
@@ -46,14 +52,14 @@ class TestHelpScreenBindings:
     def test_help_screen_has_escape_binding(self):
         """Test HelpScreen has Escape key binding."""
         help_screen = HelpScreen()
-        escape_bindings = [b for b in help_screen.BINDINGS if b.key == "escape"]  # type: ignore[attr-defined]
+        escape_bindings = [b for b in _bindings(help_screen) if b.key == "escape"]
         assert len(escape_bindings) == 1
         assert escape_bindings[0].action == "close"
 
     def test_help_screen_has_q_binding(self):
         """Test HelpScreen has q key binding."""
         help_screen = HelpScreen()
-        q_bindings = [b for b in help_screen.BINDINGS if b.key == "q"]  # type: ignore[attr-defined]
+        q_bindings = [b for b in _bindings(help_screen) if b.key == "q"]
         assert len(q_bindings) == 1
         assert q_bindings[0].action == "close"
 
@@ -177,14 +183,14 @@ class TestHelpScreenIntegration:
         """Test that binding keys are valid."""
         help_screen = HelpScreen()
         valid_keys = {"escape", "q"}
-        binding_keys = {b.key for b in help_screen.BINDINGS}  # type: ignore[attr-defined]
+        binding_keys = {b.key for b in _bindings(help_screen)}
         assert binding_keys == valid_keys
 
     def test_help_screen_bindings_valid_actions(self):
         """Test that binding actions are valid."""
         help_screen = HelpScreen()
         valid_actions = {"close"}
-        binding_actions = {b.action for b in help_screen.BINDINGS}  # type: ignore[attr-defined]
+        binding_actions = {b.action for b in _bindings(help_screen)}
         assert binding_actions == valid_actions
 
     async def test_help_screen_compose_method_works(self):

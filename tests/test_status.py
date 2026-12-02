@@ -6,11 +6,17 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from textual.app import App, ComposeResult
+from textual.binding import Binding
 from textual.screen import Screen
 from textual.widgets import Static
 
 from miniflux_tui.api.models import Feed
 from miniflux_tui.ui.screens.status import StatusScreen
+
+
+def _bindings(screen: Screen) -> list[Binding]:
+    """Return the screen's Binding objects (BINDINGS may also hold plain tuples)."""
+    return [b for b in screen.BINDINGS if isinstance(b, Binding)]
 
 
 class DummyApp(App):
@@ -48,21 +54,21 @@ class TestStatusScreenBindings:
     def test_status_screen_has_escape_binding(self):
         """Test StatusScreen has Escape key binding."""
         status_screen = StatusScreen()
-        escape_bindings = [b for b in status_screen.BINDINGS if b.key == "escape"]  # type: ignore[attr-defined]
+        escape_bindings = [b for b in _bindings(status_screen) if b.key == "escape"]
         assert len(escape_bindings) == 1
         assert escape_bindings[0].action == "close"
 
     def test_status_screen_has_q_binding(self):
         """Test StatusScreen has q key binding."""
         status_screen = StatusScreen()
-        q_bindings = [b for b in status_screen.BINDINGS if b.key == "q"]  # type: ignore[attr-defined]
+        q_bindings = [b for b in _bindings(status_screen) if b.key == "q"]
         assert len(q_bindings) == 1
         assert q_bindings[0].action == "close"
 
     def test_status_screen_has_r_binding(self):
         """Test StatusScreen has r key binding for refresh."""
         status_screen = StatusScreen()
-        r_bindings = [b for b in status_screen.BINDINGS if b.key == "r"]  # type: ignore[attr-defined]
+        r_bindings = [b for b in _bindings(status_screen) if b.key == "r"]
         assert len(r_bindings) == 1
         assert r_bindings[0].action == "refresh"
 
@@ -224,7 +230,7 @@ class TestStatusScreenLoadStatus:
 
                 # Restore client
                 if original_client:
-                    app.client = original_client  # type: ignore[attr-defined]
+                    app.client = original_client  # type: ignore[attr-defined]  # ty: ignore[invalid-assignment]
 
     @pytest.mark.asyncio
     async def test_load_status_with_healthy_feeds(self):
@@ -252,7 +258,7 @@ class TestStatusScreenLoadStatus:
                     ]
                 )
                 mock_client.base_url = "http://localhost:8080"
-                app.client = mock_client  # type: ignore[attr-defined]
+                app.client = mock_client  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
 
                 # Mock the _update_display method
                 with patch.object(status_screen, "_update_display") as mock_update:
@@ -310,7 +316,7 @@ class TestStatusScreenLoadStatus:
                     ]
                 )
                 mock_client.base_url = "http://localhost:8080"
-                app.client = mock_client  # type: ignore[attr-defined]
+                app.client = mock_client  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
 
                 # Mock the _update_display method
                 with patch.object(status_screen, "_update_display") as mock_update:
@@ -332,7 +338,7 @@ class TestStatusScreenLoadStatus:
                 # Mock app client that raises exception
                 mock_client = MagicMock()
                 mock_client.get_version = AsyncMock(side_effect=Exception("Connection failed"))
-                app.client = mock_client  # type: ignore[attr-defined]
+                app.client = mock_client  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
 
                 # Mock the _update_error_state method
                 with patch.object(status_screen, "_update_error_state") as mock_error:
@@ -623,14 +629,14 @@ class TestStatusScreenIntegration:
         """Test that binding keys are valid."""
         status_screen = StatusScreen()
         valid_keys = {"escape", "q", "r", "R"}
-        binding_keys = {b.key for b in status_screen.BINDINGS}  # type: ignore[attr-defined]
+        binding_keys = {b.key for b in _bindings(status_screen)}
         assert binding_keys == valid_keys
 
     def test_status_screen_bindings_valid_actions(self):
         """Test that binding actions are valid."""
         status_screen = StatusScreen()
         valid_actions = {"close", "refresh", "refresh_failed_feeds"}
-        binding_actions = {b.action for b in status_screen.BINDINGS}  # type: ignore[attr-defined]
+        binding_actions = {b.action for b in _bindings(status_screen)}
         assert binding_actions == valid_actions
 
     async def test_status_screen_compose_method_works(self):

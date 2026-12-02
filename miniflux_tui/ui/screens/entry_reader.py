@@ -5,13 +5,13 @@ import re
 import traceback
 import webbrowser
 from contextlib import suppress
-from typing import Any
+from typing import Any, ClassVar
 from urllib.parse import urlparse
 
 from bs4 import BeautifulSoup
 from markdownify import markdownify
 from textual.app import ComposeResult
-from textual.binding import Binding
+from textual.binding import Binding, BindingType
 from textual.content import Content
 from textual.screen import Screen
 from textual.widget import Widget
@@ -148,7 +148,7 @@ def _is_malformed_url(url: str) -> bool:
 class EntryReaderScreen(Screen):
     """Screen for reading a single feed entry."""
 
-    BINDINGS: list[Binding] = [  # type: ignore[misc,assignment]  # noqa: RUF012
+    BINDINGS: ClassVar[list[BindingType]] = [
         # Scrolling
         Binding("j", "scroll_down", "Scroll Down", show=False),
         Binding("k", "scroll_up", "Scroll Up", show=False),
@@ -184,7 +184,7 @@ class EntryReaderScreen(Screen):
         Binding("q", "quit", "Quit"),
     ]
 
-    app: EntryReaderAppProtocol  # type: ignore[assignment]
+    app: EntryReaderAppProtocol  # type: ignore[assignment]  # ty: ignore[incompatible-attribute-override]
 
     DEFAULT_CSS = """
     EntryReaderScreen {
@@ -349,8 +349,8 @@ class EntryReaderScreen(Screen):
         Emits warning notifications if constraints aren't met.
         """
         # Get terminal size from app
-        terminal_width = self.app.size.width  # type: ignore[attr-defined]
-        terminal_height = self.app.size.height  # type: ignore[attr-defined]
+        terminal_width = self.app.size.width
+        terminal_height = self.app.size.height
 
         # Calculate available space for content (excluding header, footer, and metadata)
         # Header: 1 row
@@ -442,13 +442,10 @@ class EntryReaderScreen(Screen):
         if not hasattr(self.entry.feed, "category_id") or self.entry.feed.category_id is None:
             return "Uncategorized"
 
-        # Try to get category name from app's categories
-        app_obj = self.app
-        if hasattr(app_obj, "categories"):
-            # Type: ignore because protocol doesn't include categories
-            for category in app_obj.categories:  # type: ignore[attr-defined]
-                if category.id == self.entry.feed.category_id:
-                    return category.title
+        # The protocol doesn't include categories; not every app has them
+        for category in getattr(self.app, "categories", None) or []:
+            if category.id == self.entry.feed.category_id:
+                return category.title
 
         return f"Category {self.entry.feed.category_id}"
 
@@ -464,13 +461,10 @@ class EntryReaderScreen(Screen):
         if not hasattr(entry.feed, "category_id") or entry.feed.category_id is None:
             return "Uncategorized"
 
-        # Try to get category name from app's categories
-        app_obj = self.app
-        if hasattr(app_obj, "categories"):
-            # Type: ignore because protocol doesn't include categories
-            for category in app_obj.categories:  # type: ignore[attr-defined]
-                if category.id == entry.feed.category_id:
-                    return category.title
+        # The protocol doesn't include categories; not every app has them
+        for category in getattr(self.app, "categories", None) or []:
+            if category.id == entry.feed.category_id:
+                return category.title
 
         return f"Category {entry.feed.category_id}"
 
@@ -879,9 +873,10 @@ class EntryReaderScreen(Screen):
         screen = FeedSettingsScreen(
             feed_id=self.entry.feed.id,
             feed=self.entry.feed,
-            client=self.app.client,  # type: ignore[arg-type]
+            # FeedSettingsScreen needs more of the client than the protocol covers
+            client=self.app.client,  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
         )
-        self.app.push_screen(screen)  # type: ignore[arg-type]
+        self.app.push_screen(screen)
 
     def action_scraping_helper(self) -> None:
         """Open the scraping rule helper for the current entry's page."""
@@ -899,7 +894,7 @@ class EntryReaderScreen(Screen):
         entry = self.entry
 
         async def save_scraper_rule(feed_id: int, rule: str) -> None:
-            await client.update_feed(feed_id, scraper_rules=rule)  # type: ignore[attr-defined]
+            await client.update_feed(feed_id, scraper_rules=rule)
             self.notify(f"Scraper rule saved for feed: {entry.feed.title}")
 
         helper = ScrapingHelperScreen(
@@ -908,7 +903,7 @@ class EntryReaderScreen(Screen):
             feed_title=entry.feed.title,
             on_save_callback=save_scraper_rule,
         )
-        self.app.push_screen(helper)  # type: ignore[arg-type]
+        self.app.push_screen(helper)
 
     def action_show_help(self) -> None:
         """Show keyboard help."""
@@ -1036,7 +1031,7 @@ class EntryReaderScreen(Screen):
         # Truncate to fit within the current terminal width so the indicator
         # never wraps — a wrapping URL line looks broken on narrow terminals.
         try:
-            term_width = max(40, self.app.size.width)  # type: ignore[attr-defined]
+            term_width = max(40, self.app.size.width)
         except Exception:
             term_width = 80
         prefix_len = len(f"Link {link_num}/{total_links}: ")

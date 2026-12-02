@@ -8,7 +8,7 @@ All screens inherit from this base to properly type-hint the app property.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 from textual.screen import Screen
 
@@ -25,10 +25,10 @@ class BaseScreen(Screen[Any]):
     """
 
     @property
-    def app(self) -> MinifluxAppProtocol:  # type: ignore[override,return-value,reportReturnType]
+    def app(self) -> MinifluxAppProtocol:  # type: ignore[override]  # ty: ignore[incompatible-property-override]
         """Get the app instance with proper typing.
 
         Returns:
             MinifluxAppProtocol: The application instance following the protocol
         """
-        return super().app  # type: ignore[return-value]
+        return cast("MinifluxAppProtocol", super().app)

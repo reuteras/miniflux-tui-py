@@ -6,11 +6,17 @@ from typing import cast
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from textual.app import App
+from textual.binding import Binding
 from textual.screen import Screen
 from textual.widgets import ListView
 
 from miniflux_tui.api.models import Feed
 from miniflux_tui.ui.screens.feed_management import FeedListItem, FeedManagementScreen
+
+
+def _bindings(screen: Screen) -> list[Binding]:
+    """Return the screen's Binding objects (BINDINGS may also hold plain tuples)."""
+    return [b for b in screen.BINDINGS if isinstance(b, Binding)]
 
 
 class FeedManagementTestApp(App):
@@ -125,7 +131,7 @@ class TestFeedManagementScreenBindings:
     def test_feed_management_has_bindings(self) -> None:
         """Test FeedManagementScreen has proper key bindings."""
         screen = FeedManagementScreen()
-        bindings = list(screen.BINDINGS)  # type: ignore[attr-defined]
+        bindings = _bindings(screen)
         binding_keys = [b.key for b in bindings]  # type: ignore[union-attr]
         assert "n" in binding_keys  # Add feed
         assert "d" in binding_keys  # Delete feed
@@ -138,7 +144,7 @@ class TestFeedManagementScreenBindings:
     def test_feed_management_has_correct_actions(self) -> None:
         """Test FeedManagementScreen bindings map to correct actions."""
         screen = FeedManagementScreen()
-        bindings = list(screen.BINDINGS)  # type: ignore[attr-defined]
+        bindings = _bindings(screen)
         actions = {b.action for b in bindings}  # type: ignore[union-attr]
         assert "add_feed" in actions
         assert "delete_feed" in actions

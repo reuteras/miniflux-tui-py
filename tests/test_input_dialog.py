@@ -2,8 +2,15 @@
 """Tests for InputDialog screen."""
 
 from textual.app import App, ComposeResult
+from textual.binding import Binding
+from textual.screen import Screen
 
 from miniflux_tui.ui.screens.input_dialog import InputDialog
+
+
+def _bindings(screen: Screen) -> list[Binding]:
+    """Return the screen's Binding objects (BINDINGS may also hold plain tuples)."""
+    return [b for b in screen.BINDINGS if isinstance(b, Binding)]
 
 
 class SimpleApp(App):
@@ -73,7 +80,7 @@ class TestInputDialogCompose:
             title="Test",
             label="Input:",
         )
-        binding_keys = [b.key for b in dialog.BINDINGS]  # type: ignore[union-attr]
+        binding_keys = [b.key for b in _bindings(dialog)]
         assert "enter" in binding_keys
         assert "escape" in binding_keys
 
@@ -157,8 +164,8 @@ class TestInputDialogIntegration:
             title="Test",
             label="Input:",
         )
-        assert len(dialog.BINDINGS) == 2  # type: ignore[attr-defined]
-        assert all(binding.key in ["enter", "escape"] for binding in dialog.BINDINGS)  # type: ignore[union-attr]
+        assert len(dialog.BINDINGS) == 2
+        assert all(binding.key in ["enter", "escape"] for binding in _bindings(dialog))
 
     def test_input_dialog_with_none_callbacks(self) -> None:
         """Test InputDialog works with None callbacks."""

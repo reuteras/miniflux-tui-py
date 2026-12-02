@@ -3,11 +3,11 @@
 
 import platform
 import sys
-from typing import Any
+from typing import Any, ClassVar
 
 import textual
 from textual.app import ComposeResult
-from textual.binding import Binding
+from textual.binding import Binding, BindingType
 from textual.containers import VerticalScroll
 from textual.screen import Screen
 from textual.widgets import Footer, Header, Static
@@ -18,7 +18,7 @@ from miniflux_tui.utils import get_app_version
 class HelpScreen(Screen):
     """Screen displaying keyboard shortcuts and help information."""
 
-    BINDINGS: list[Binding] = [  # type: ignore[misc,assignment]  # noqa: RUF012
+    BINDINGS: ClassVar[list[BindingType]] = [
         Binding("escape", "close", "Close"),
         Binding("q", "close", "Close"),
     ]

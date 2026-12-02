@@ -7,9 +7,25 @@ from unittest.mock import MagicMock
 from urllib.parse import urlparse
 
 from textual.app import App
+from textual.binding import Binding
+from textual.content import Content
+from textual.screen import Screen
+from textual.widget import Widget
 
 from miniflux_tui.config import Config
 from miniflux_tui.ui.screens.settings_management import SettingsScreen
+
+
+def _bindings(screen: Screen) -> list[Binding]:
+    """Return the screen's Binding objects (BINDINGS may also hold plain tuples)."""
+    return [b for b in screen.BINDINGS if isinstance(b, Binding)]
+
+
+def _plain(widget: Widget) -> str:
+    """Return the plain text a widget renders."""
+    rendered = widget.render()
+    assert isinstance(rendered, Content)
+    return rendered.plain
 
 
 class SettingsTestApp(App):
@@ -47,7 +63,7 @@ class TestSettingsScreenInitialization:
     def test_settings_screen_has_bindings(self) -> None:
         """Test that SettingsScreen has proper key bindings."""
         screen = SettingsScreen()
-        binding_keys = [binding.key for binding in screen.BINDINGS]
+        binding_keys = [binding.key for binding in _bindings(screen)]
         assert "escape" in binding_keys
         assert "q" in binding_keys
         assert "i" in binding_keys
@@ -99,7 +115,7 @@ class TestSettingsScreenDisplay:
             screen = cast(SettingsScreen, app.screen)
 
             tui_config = screen.query_one("#tui-config")
-            content = tui_config.render().plain  # type: ignore[union-attr]
+            content = _plain(tui_config)
 
             # Should show TUI settings
             assert "cyan" in content  # unread_color
@@ -115,7 +131,7 @@ class TestSettingsScreenDisplay:
             screen = cast(SettingsScreen, app.screen)
 
             config_file = screen.query_one("#config-file")
-            content = config_file.render().plain  # type: ignore[union-attr]
+            content = _plain(config_file)
 
             # Should show config file info
             assert "config.toml" in content
@@ -189,12 +205,12 @@ class TestSettingsScreenErrorHandling:
     async def test_display_without_config(self) -> None:
         """Test graceful handling when config not available."""
         app = SettingsTestApp()
-        app.config = None  # type: ignore[assignment]
+        app.config = None  # type: ignore[assignment]  # ty: ignore[invalid-assignment]
 
         async with app.run_test():
             screen = cast(SettingsScreen, app.screen)
 
             # Should not crash
             tui_config = screen.query_one("#tui-config")
-            content = tui_config.render().plain  # type: ignore[union-attr]
+            content = _plain(tui_config)
             assert "not available" in content
