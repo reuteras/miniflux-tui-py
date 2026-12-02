@@ -110,12 +110,20 @@ jobs:
             --tag "${STEPS_VERSION_OUTPUTS_VERSION}" \
             --output CHANGELOG.md
 
+      # Short-lived token from the repo's GitHub App (shared with Renovate).
+      # Unlike GITHUB_TOKEN, pushes and PRs made with it trigger workflows.
+      - id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
       - name: Create release branch and commit
         env:
           VERSION: ${{ steps.version.outputs.version }}
-          # BOT_TOKEN is a PAT — unlike GITHUB_TOKEN, pushes made with it
-          # cause the pull_request event to fire and trigger CI on the PR.
-          GH_TOKEN: ${{ secrets.BOT_TOKEN }}
+          # App token, so the release PR gets CI (the required check)
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           BRANCH="release/v${VERSION}"
 
@@ -135,8 +143,8 @@ jobs:
       - name: Create Pull Request
         id: create-pr
         env:
-          # BOT_TOKEN here so the PR creation event triggers CI workflows.
-          GH_TOKEN: ${{ secrets.BOT_TOKEN }}
+          # App token, so the PR creation event triggers CI workflows.
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           BRANCH="release/v${VERSION}"
@@ -294,10 +302,19 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           persist-credentials: false
 
+      # Short-lived token from the repo's GitHub App (shared with Renovate).
+      # Unlike GITHUB_TOKEN, pushes and PRs made with it trigger workflows.
+      - id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+          permission-contents: write
       - name: Create and push signed tag
         env:
           VERSION: ${{ needs.prepare-release.outputs.version }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # App token, so the tag push triggers publish.yml (on: push: tags)
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           TAG="v${VERSION}"
 
@@ -326,15 +343,3 @@ jobs:
           git push origin "$TAG"
 
           echo "::notice::Created and pushed signed tag: $TAG on commit $(git rev-parse HEAD)"
-
-      - name: Trigger publish workflow
-        env:
-          GH_TOKEN: ${{ secrets.BOT_TOKEN }}
-          VERSION: ${{ needs.prepare-release.outputs.version }}
-        run: |
-          TAG="v${VERSION}"
-
-          echo "Triggering publish workflow for tag: $TAG"
-          gh workflow run publish.yml --ref main --field tag="$TAG"
-
-          echo "::notice::Triggered publish workflow for tag: $TAG"
