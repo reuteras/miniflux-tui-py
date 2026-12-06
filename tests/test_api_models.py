@@ -34,6 +34,28 @@ class TestFeed:
         assert feed.id == 2
         assert feed.title == "Another Feed"
 
+    def test_feed_from_dict_reads_nested_category(self):
+        """Miniflux returns the category as a nested object, not category_id."""
+        data = {
+            "id": 3,
+            "title": "Persons Feed",
+            "site_url": "http://localhost:8081",
+            "feed_url": "http://localhost:8081/rss",
+            "category": {"id": 7, "title": "Persons", "user_id": 1, "hide_globally": False},
+        }
+        assert Feed.from_dict(data).category_id == 7
+
+    def test_feed_from_dict_falls_back_to_category_id(self):
+        """A top-level category_id is used when there is no nested category."""
+        data = {"id": 3, "title": "", "site_url": "", "feed_url": "", "category_id": 5}
+        assert Feed.from_dict(data).category_id == 5
+
+    def test_feed_from_dict_ignores_malformed_category(self):
+        """A malformed category object yields no category."""
+        for category in ("Persons", {"title": "Persons"}, {"id": None}, None):
+            data = {"id": 3, "title": "", "site_url": "", "feed_url": "", "category": category}
+            assert Feed.from_dict(data).category_id is None
+
     def test_feed_with_error_fields(self):
         """Test creating a Feed with error/status fields."""
         feed = Feed(
