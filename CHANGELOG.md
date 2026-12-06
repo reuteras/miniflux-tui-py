@@ -5,7 +5,33 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.8.25] - 2026-12-02
+## [0.9.0] - 2026-12-06
+
+### BUG FIXES
+
+- read feed category from nested API object so all feeds map to their category (#934)
+
+### MAINTENANCE
+
+- update dependency sigstore/cosign to v3.1.6 (#930)
+- bump renovatebot/github-action (#931) 🤖
+- remove unused .mega-linter.yml (#933)
+
+### LINTER
+
+- run on pushes to main only (#932)
+
+
+
+#### Contributors
+
+Thank you to everyone who contributed to this release!
+
+**Humans:** 👤 Peter Reuterås
+
+**AI & Automation:** 🤖 Claude (AI Assistant), dependabot[bot] (Dependencies)
+
+## [v0.8.25] - 2026-12-02
 
 ### CI/CD
 
@@ -29,6 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - bump https://github.com/igorshubovych/markdownlint-cli (#923) 🤖
 - update dependency sigstore/cosign to v3.1.5 (#924)
 - bump the actions-deps group with 4 updates (#925) 🤖
+- Release v0.8.25 (#928)
 
 
 
