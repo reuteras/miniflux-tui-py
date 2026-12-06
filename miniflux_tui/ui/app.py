@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import traceback
 from importlib import import_module
 from typing import TYPE_CHECKING, cast
@@ -341,45 +340,16 @@ class MinifluxTuiApp(App):
             self.log(f"Full error:\n{error_details}")
 
     async def _build_entry_category_mapping(self) -> dict[int, int]:
-        """Build feed_id → category_id mapping by fetching entries in parallel (optimized).
+        """Build the feed_id → category_id mapping from the loaded feeds.
 
-        OPTIMIZATION: Fetches categories in PARALLEL and uses a SMALL entry limit per category
-        (100 instead of 10,000). We only need enough entries to identify which feeds are in
-        each category. This is 10-100x faster than the old sequential approach.
+        Every feed returned by the API carries its category, so the mapping is
+        complete without extra requests.
 
         Returns:
             Empty dict for backward compatibility (real mapping is in self.feed_category_map)
         """
-        client = self.client
-        if not client or not self.categories:
-            self.log("Skipping category mapping: no client or categories")
-            self.feed_category_map = {}
-            return {}
-
-        self.log(f"Building feed→category mapping from {len(self.categories)} categories (parallel)...")
-
-        async def fetch_category_feeds(category: Category) -> tuple[int, set[int]]:
-            """Fetch feed IDs for a category (small limit for speed)."""
-            try:
-                # Only fetch 100 entries - enough to discover all feeds in category
-                entries = await client.get_category_entries(category.id, limit=100)
-                feed_ids = {entry.feed_id for entry in entries}
-                self.log(f"  Category '{category.title}': {len(feed_ids)} feeds")
-                return (category.id, feed_ids)
-            except Exception as e:
-                self.log(f"  Category '{category.title}': failed - {e}")
-                return (category.id, set())
-
-        # Fetch all categories in PARALLEL (much faster!)
-        results = await asyncio.gather(*[fetch_category_feeds(cat) for cat in self.categories])
-
-        # Build feed_id → category_id mapping
-        self.feed_category_map = {}
-        for category_id, feed_ids in results:
-            for feed_id in feed_ids:
-                self.feed_category_map[feed_id] = category_id
-
-        self.log(f"Built feed→category mapping for {len(self.feed_category_map)} feeds (parallel fetch)")
+        self.feed_category_map = {feed.id: feed.category_id for feed in self.feeds if feed.category_id is not None}
+        self.log(f"Built feed→category mapping for {len(self.feed_category_map)}/{len(self.feeds)} feeds")
         return {}  # Deprecated, real mapping is in self.feed_category_map
 
     def _enrich_entries_with_category_mapping(self, entries: list, entry_category_map: dict[int, int]) -> list:  # noqa: ARG002
@@ -505,7 +475,8 @@ class MinifluxTuiApp(App):
 
     async def action_refresh_entries(self) -> None:
         """Refresh entries from API."""
-        # Rebuild feed→category mapping (cached in feed_category_map) and reload entries
+        # Reload feeds so category changes are picked up, then rebuild the mapping and reload entries
+        await self.load_feeds()
         await self._build_entry_category_mapping()
         await self.load_entries(self.current_view)
         self.notify("Entries refreshed")
@@ -521,11 +492,7 @@ class MinifluxTuiApp(App):
         self.notify("Showing starred entries")
 
     async def load_feeds(self) -> None:
-        """Load feeds from Miniflux API.
-
-        Note: Category information is obtained via the category API, not from
-        individual feeds (which don't expose category_id on all Miniflux versions).
-        """
+        """Load feeds from Miniflux API."""
         if not self.client:
             self.notify("API client not initialized", severity="error")
             return
@@ -533,7 +500,6 @@ class MinifluxTuiApp(App):
         try:
             self.feeds = await self.client.get_feeds()
             self.log(f"Loaded {len(self.feeds)} feeds")
-            # Note: Category information will be obtained from category API via _build_entry_category_mapping()
         except Exception as e:
             error_details = traceback.format_exc()
             self.notify(f"Error loading feeds: {e}", severity="error")

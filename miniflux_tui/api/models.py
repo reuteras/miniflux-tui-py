@@ -50,6 +50,20 @@ def _as_bool(value: Any, default: bool = False) -> bool:
     return bool(value)
 
 
+def _feed_category_id(data: dict) -> int | None:
+    """Extract a feed's category ID from API data.
+
+    Miniflux returns the category as a nested ``category`` object; a top-level
+    ``category_id`` is accepted as a fallback.
+    """
+    category = data.get("category")
+    if isinstance(category, dict):
+        category_id = _as_optional_int(category.get("id"))
+        if category_id is not None:
+            return category_id
+    return _as_optional_int(data.get("category_id"))
+
+
 def _parse_datetime(value: Any) -> datetime:
     """Parse an ISO-8601 timestamp, falling back to the Unix epoch on bad input."""
     if isinstance(value, datetime):
@@ -153,7 +167,7 @@ class Feed:
             title=_as_str(data.get("title")),
             site_url=_as_str(data.get("site_url")),
             feed_url=_as_str(data.get("feed_url")),
-            category_id=_as_optional_int(data.get("category_id")),
+            category_id=_feed_category_id(data),
             description=_as_str(data.get("description")),
             parsing_error_message=_as_str(data.get("parsing_error_message")),
             parsing_error_count=_as_int(data.get("parsing_error_count")),

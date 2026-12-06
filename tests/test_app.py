@@ -300,6 +300,38 @@ class TestMinifluxTuiAppActions:
         assert "refresh" in app.notify.call_args[0][0].lower()
 
     @pytest.mark.asyncio
+    async def test_action_refresh_entries_reloads_feeds_and_maps_categories(self, sample_config, async_client_factory):
+        """Refresh reloads feeds and maps every feed's entries to its category."""
+        feed_data = {"id": 9, "title": "Persons Feed", "site_url": "", "feed_url": "", "category": {"id": 7, "title": "Persons"}}
+        entry = Entry.from_dict(
+            {
+                "id": 100,
+                "feed_id": 9,
+                "title": "Entry",
+                "url": "",
+                "content": "",
+                "status": "unread",
+                "starred": False,
+                "published_at": "2026-12-06T10:00:00Z",
+                # Entry's own feed object without a category, so the mapping must supply it
+                "feed": {"id": 9, "title": "Persons Feed", "site_url": "", "feed_url": ""},
+            }
+        )
+        app = MinifluxTuiApp(sample_config)
+        client = async_client_factory(entries=[entry])
+        client.get_feeds = AsyncMock(return_value=[Feed.from_dict(feed_data)])
+        app.client = client
+        app.notify = MagicMock()
+        app.is_screen_installed = MagicMock(return_value=False)
+
+        await app.action_refresh_entries()
+
+        client.get_feeds.assert_awaited_once()
+        client.get_category_entries.assert_not_called()
+        assert app.feed_category_map == {9: 7}
+        assert app.entries[0].feed.category_id == 7
+
+    @pytest.mark.asyncio
     async def test_action_show_unread(self, sample_config, sample_entry, async_client_factory):
         """Test show unread action."""
         app = MinifluxTuiApp(sample_config)
