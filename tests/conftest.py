@@ -11,6 +11,16 @@ import pytest
 from miniflux_tui.api.models import Category, Entry, Feed
 
 
+@pytest.fixture(autouse=True)
+def _isolated_drafts_dir(tmp_path, monkeypatch):
+    """Keep DraftManager out of the real config dir.
+
+    Without this, tests share (and pollute) the user's real drafts directory,
+    and parallel xdist workers race on the same draft files.
+    """
+    monkeypatch.setattr("miniflux_tui.draft_manager.get_config_dir", lambda: tmp_path / "config")
+
+
 @pytest.fixture
 def sample_feed():
     """Create a sample feed for testing."""
