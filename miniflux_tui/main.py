@@ -46,8 +46,36 @@ def _print_config_summary(config: Config) -> bool:
     return validation_passed
 
 
-def _handle_init() -> int:
+def _confirm_overwrite(force: bool) -> bool:
+    """Return True if it is OK to write the config file.
+
+    Asks the user before replacing an existing config. Without an interactive
+    terminal it refuses rather than overwrite silently; use --force to override.
+    """
+    config_path = get_config_file_path()
+    if force or not config_path.exists():
+        return True
+
+    print(f"A configuration file already exists at: {config_path}")
+    if not sys.stdin.isatty():
+        print("Refusing to overwrite it without confirmation. Use --force to overwrite.")
+        return False
+
+    try:
+        answer = input("Overwrite it? [y/N] ").strip().lower()
+    except (EOFError, KeyboardInterrupt):
+        print()
+        answer = ""
+    if answer in ("y", "yes"):
+        return True
+    print("Aborted; existing configuration left unchanged.")
+    return False
+
+
+def _handle_init(force: bool = False) -> int:
     """Handle the --init CLI flag."""
+    if not _confirm_overwrite(force):
+        return 1
     config_path = create_default_config()
     print(f"Created default configuration file at: {config_path}")
     print("\nPlease edit this file and add your Miniflux server URL and password command.")
@@ -55,8 +83,10 @@ def _handle_init() -> int:
     return 0
 
 
-def _handle_init_codespace() -> int:
+def _handle_init_codespace(force: bool = False) -> int:
     """Handle the --init-codespace CLI flag."""
+    if not _confirm_overwrite(force):
+        return 1
     config_path = create_codespace_config()
     print(f"Created GitHub Codespaces configuration at: {config_path}")
     print("\nThis configuration reads credentials from environment variables.")
@@ -193,6 +223,11 @@ def main() -> int:
         help="Create a configuration file optimized for GitHub Codespaces with environment variable support",
     )
     parser.add_argument(
+        "--force",
+        action="store_true",
+        help="With --init or --init-codespace, overwrite an existing configuration file without asking",
+    )
+    parser.add_argument(
         "--check-config",
         action="store_true",
         help="Check configuration and display settings",
@@ -206,9 +241,9 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.init:
-        return _handle_init()
+        return _handle_init(force=args.force)
     if args.init_codespace:
-        return _handle_init_codespace()
+        return _handle_init_codespace(force=args.force)
     if args.check_config:
         return _handle_check_config()
     return _run_application()

@@ -13,6 +13,14 @@ from miniflux_tui.main import main
 TEST_TOKEN = "token-for-tests"  # noqa: S105 - static fixture value
 
 
+@pytest.fixture
+def no_existing_config(tmp_path):
+    """Point the config path at a file that does not exist."""
+    with patch("miniflux_tui.main.get_config_file_path", return_value=tmp_path / "missing.toml"):
+        yield
+
+
+@pytest.mark.usefixtures("no_existing_config")
 class TestMainInit:
     """Test --init flag functionality."""
 
@@ -44,6 +52,90 @@ class TestMainInit:
             assert result == 0
 
 
+class TestInitOverwriteProtection:
+    """--init and --init-codespace must not silently overwrite an existing config."""
+
+    @pytest.fixture
+    def existing_config(self, tmp_path):
+        config_file = tmp_path / "config.toml"
+        config_file.write_text("old")
+        with patch("miniflux_tui.main.get_config_file_path", return_value=config_file):
+            yield config_file
+
+    @pytest.mark.parametrize(
+        ("flag", "creator"),
+        [("--init", "create_default_config"), ("--init-codespace", "create_codespace_config")],
+    )
+    @pytest.mark.usefixtures("existing_config")
+    def test_declined_prompt_keeps_config(self, flag, creator, capsys):
+        with (
+            patch(f"miniflux_tui.main.{creator}") as mock_create,
+            patch("sys.stdin.isatty", return_value=True),
+            patch("builtins.input", return_value="n"),
+            patch.object(sys, "argv", ["miniflux-tui", flag]),
+        ):
+            result = main()
+
+        assert result == 1
+        mock_create.assert_not_called()
+        assert "unchanged" in capsys.readouterr().out
+
+    @pytest.mark.parametrize("answer", ["y", "YES"])
+    def test_confirmed_prompt_overwrites(self, existing_config, answer):
+        with (
+            patch("miniflux_tui.main.create_default_config", return_value=existing_config) as mock_create,
+            patch("sys.stdin.isatty", return_value=True),
+            patch("builtins.input", return_value=answer),
+            patch.object(sys, "argv", ["miniflux-tui", "--init"]),
+        ):
+            result = main()
+
+        assert result == 0
+        mock_create.assert_called_once()
+
+    @pytest.mark.parametrize("error", [EOFError, KeyboardInterrupt])
+    @pytest.mark.usefixtures("existing_config")
+    def test_interrupted_prompt_keeps_config(self, error):
+        with (
+            patch("miniflux_tui.main.create_default_config") as mock_create,
+            patch("sys.stdin.isatty", return_value=True),
+            patch("builtins.input", side_effect=error),
+            patch.object(sys, "argv", ["miniflux-tui", "--init"]),
+        ):
+            result = main()
+
+        assert result == 1
+        mock_create.assert_not_called()
+
+    @pytest.mark.usefixtures("existing_config")
+    def test_non_interactive_refuses(self, capsys):
+        with (
+            patch("miniflux_tui.main.create_default_config") as mock_create,
+            patch("sys.stdin.isatty", return_value=False),
+            patch("builtins.input") as mock_input,
+            patch.object(sys, "argv", ["miniflux-tui", "--init"]),
+        ):
+            result = main()
+
+        assert result == 1
+        mock_create.assert_not_called()
+        mock_input.assert_not_called()
+        assert "--force" in capsys.readouterr().out
+
+    def test_force_overwrites_without_prompt(self, existing_config):
+        with (
+            patch("miniflux_tui.main.create_default_config", return_value=existing_config) as mock_create,
+            patch("builtins.input") as mock_input,
+            patch.object(sys, "argv", ["miniflux-tui", "--init", "--force"]),
+        ):
+            result = main()
+
+        assert result == 0
+        mock_create.assert_called_once()
+        mock_input.assert_not_called()
+
+
+@pytest.mark.usefixtures("no_existing_config")
 class TestMainInitCodespace:
     """Test --init-codespace flag functionality."""
 
@@ -367,7 +459,10 @@ class TestMainArgumentParsing:
         config_file = tmp_path / "config.toml"
 
         # --init should run first
-        with patch("miniflux_tui.main.create_default_config") as mock_create:
+        with (
+            patch("miniflux_tui.main.create_default_config") as mock_create,
+            patch("miniflux_tui.main.get_config_file_path", return_value=config_file),
+        ):
             mock_create.return_value = config_file
             with patch.object(sys, "argv", ["miniflux-tui", "--init"]):
                 result = main()
