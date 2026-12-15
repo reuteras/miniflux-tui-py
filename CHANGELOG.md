@@ -5,7 +5,44 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.9.0] - 2026-12-06
+## [0.9.1] - 2026-12-15
+
+### BUG FIXES
+
+- ask before --init overwrites an existing config (#947)
+
+### CI/CD
+
+- let super-linter post its PR summary comment (#943)
+
+### MAINTENANCE
+
+- bump renovatebot/github-action (#936) 🤖
+- bump miniflux from 1.1.6 to 1.2.0 in the package-deps group (#938) 🤖
+- bump the package-dev-deps group with 2 updates (#937) 🤖
+- bump astral-sh/setup-uv (#939) 🤖
+- bump astral-sh/setup-uv (#941) 🤖
+- bump the package-dev-deps group with 2 updates (#940) 🤖
+- bump ty (#942) 🤖
+- bump ty (#944) 🤖
+- bump renovatebot/github-action (#945) 🤖
+- bump ty (#946) 🤖
+
+### TESTING
+
+- isolate DraftManager drafts dir per test (#948)
+
+
+
+#### Contributors
+
+Thank you to everyone who contributed to this release!
+
+**Humans:** 👤 Peter Reuterås
+
+**AI & Automation:** 🤖 Claude (AI Assistant), dependabot[bot] (Dependencies)
+
+## [v0.9.0] - 2026-12-06
 
 ### BUG FIXES
 
@@ -16,6 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - update dependency sigstore/cosign to v3.1.6 (#930)
 - bump renovatebot/github-action (#931) 🤖
 - remove unused .mega-linter.yml (#933)
+- Release v0.9.0 (#935)
 
 ### LINTER
 
