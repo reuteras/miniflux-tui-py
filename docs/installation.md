@@ -72,6 +72,8 @@ miniflux-tui --init
 ```
 
 This will create a starter configuration file in your system's config directory.
+If a configuration file already exists, you are asked before it is overwritten
+(pass `--force` to overwrite without asking, e.g. in scripts).
 Edit the file to set your server URL and the password command that retrieves
 your Miniflux API token.
 
