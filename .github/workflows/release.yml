@@ -102,9 +102,10 @@ jobs:
           tar xf /tmp/gc/git-cliff-*-x86_64-unknown-linux-gnu.tar.gz -C /tmp/gc/
           find /tmp/gc -name "git-cliff" -type f -exec install -m 0755 {} /usr/local/bin/git-cliff \;
 
+      # No GITHUB_REPO: cliff.toml uses no GitHub metadata, and without a token
+      # git-cliff's API calls are anonymous and get rate-limited (403).
       - name: Update CHANGELOG.md
         env:
-          GITHUB_REPO: ${{ github.repository }}
           STEPS_VERSION_OUTPUTS_VERSION: ${{ steps.version.outputs.version }}
         run: |
           git cliff \
