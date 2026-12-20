@@ -25,6 +25,8 @@ permissions:
 jobs:
   prepare-release:
     runs-on: ubuntu-latest
+    # RENOVATE_APP_PRIVATE_KEY lives in the `renovate` environment, which only main may use.
+    environment: renovate
     permissions:
       contents: write
       pull-requests: write
@@ -291,6 +293,7 @@ jobs:
   create-tag:
     needs: [prepare-release, auto-merge]
     runs-on: ubuntu-latest
+    environment: renovate
     permissions:
       contents: write
       id-token: write
