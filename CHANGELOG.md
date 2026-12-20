@@ -5,7 +5,34 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.9.1] - 2026-12-15
+## [0.9.2] - 2026-12-20
+
+### CI/CD
+
+- keep RENOVATE_APP_PRIVATE_KEY in a renovate environment (#955)
+- run git-cliff without the GitHub API in releases (#956)
+
+### MAINTENANCE
+
+- bump zensical (#950) 🤖
+- bump pylint (#951) 🤖
+- bump the actions-deps group with 3 updates (#952) 🤖
+- bump the package-dev-deps group with 2 updates (#953) 🤖
+- bump https://github.com/astral-sh/ruff-pre-commit (#954) 🤖
+- update dependency sigstore/cosign to v3.1.7 (#957)
+- update dependency anchore/syft to v1.58.0 (#958)
+
+
+
+#### Contributors
+
+Thank you to everyone who contributed to this release!
+
+**Humans:** 👤 Peter Reuterås
+
+**AI & Automation:** 🤖 Claude (AI Assistant), dependabot[bot] (Dependencies)
+
+## [v0.9.1] - 2026-12-15
 
 ### BUG FIXES
 
@@ -27,6 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - bump ty (#944) 🤖
 - bump renovatebot/github-action (#945) 🤖
 - bump ty (#946) 🤖
+- Release v0.9.1 (#949)
 
 ### TESTING
 
