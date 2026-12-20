@@ -12,6 +12,8 @@ permissions:
 jobs:
   renovate:
     runs-on: ubuntu-latest
+    # RENOVATE_APP_PRIVATE_KEY lives in the `renovate` environment, which only main may use.
+    environment: renovate
     permissions:
       contents: read
     steps:
