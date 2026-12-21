@@ -5,7 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.9.2] - 2026-12-20
+## [0.9.3] - 2026-12-21
+
+### MAINTENANCE
+
+- bump renovatebot/github-action (#961) 🤖
+- bump miniflux from 1.2.0 to 1.3.0 in the package-deps group (#960) 🤖
+
+
+
+#### Contributors
+
+Thank you to everyone who contributed to this release!
+
+**Humans:** 👤 Peter Reuterås
+
+**AI & Automation:** 🤖 Claude (AI Assistant), dependabot[bot] (Dependencies)
+
+## [v0.9.2] - 2026-12-20
 
 ### CI/CD
 
@@ -21,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - bump https://github.com/astral-sh/ruff-pre-commit (#954) 🤖
 - update dependency sigstore/cosign to v3.1.7 (#957)
 - update dependency anchore/syft to v1.58.0 (#958)
+- Release v0.9.2 (#959)
 
 
 
