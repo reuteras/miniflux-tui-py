@@ -113,7 +113,7 @@ jobs:
             --tag "${STEPS_VERSION_OUTPUTS_VERSION}" \
             --output CHANGELOG.md
 
-      # Short-lived token from the repo's GitHub App (shared with Renovate).
+      # Short-lived token from the GitHub App that is shared with Renovate.
       # Unlike GITHUB_TOKEN, pushes and PRs made with it trigger workflows.
       - id: app-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
@@ -306,7 +306,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           persist-credentials: false
 
-      # Short-lived token from the repo's GitHub App (shared with Renovate).
+      # Short-lived token from the GitHub App that is shared with Renovate.
       # Unlike GITHUB_TOKEN, pushes and PRs made with it trigger workflows.
       - id: app-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
