@@ -34,7 +34,7 @@ def _entry(title: str = "My Article", content: str = "<p>Hello <b>world</b></p>"
     ("title", "expected"),
     [
         ("My Article", "2026-12-28-my-article-12345.md"),
-        ("../../etc/passwd", "2026-12-28-etc-passwd-12345.md"),
+        ("../../etc/hosts", "2026-12-28-etc-hosts-12345.md"),
         ('a\\b:c*?"<>|\x1b\n', "2026-12-28-a-b-c-12345.md"),
         ("Älgar på väg", "2026-12-28-älgar-på-väg-12345.md"),
         ("", "2026-12-28-12345.md"),
