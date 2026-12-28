@@ -43,9 +43,8 @@ class ConfirmDialog(Screen):
     }
 
     ConfirmDialog #dialog-title {
-        dock: top;
-        height: 1;
-        padding: 1 2;
+        height: auto;
+        padding: 0 2;
         background: $error;
         color: $text;
         text-align: center;
@@ -58,6 +57,7 @@ class ConfirmDialog(Screen):
     }
 
     ConfirmDialog #dialog-message {
+        width: 100%;
         height: auto;
         margin-bottom: 1;
     }
@@ -70,14 +70,6 @@ class ConfirmDialog(Screen):
 
     ConfirmDialog Button {
         margin: 0 1;
-    }
-
-    ConfirmDialog #confirm-button {
-        variant: error;
-    }
-
-    ConfirmDialog #cancel-button {
-        variant: default;
     }
     """
 
@@ -124,9 +116,10 @@ class ConfirmDialog(Screen):
     def compose(self) -> ComposeResult:
         """Create dialog layout."""
         with Vertical(id="dialog-container"):
-            yield Static(self.dialog_title, id="dialog-title")
+            # Dialog text embeds feed and category titles, so markup stays off
+            yield Static(self.dialog_title, id="dialog-title", markup=False)
             with Container(id="dialog-content"):
-                yield Label(self.dialog_message, id="dialog-message")
+                yield Label(self.dialog_message, id="dialog-message", markup=False)
             with Horizontal(id="dialog-buttons"):
                 yield Button(self.confirm_label, id="confirm-button", variant="error")
                 yield Button(self.cancel_label, id="cancel-button", variant="default")

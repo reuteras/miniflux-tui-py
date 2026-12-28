@@ -279,7 +279,7 @@ def full_integration_client(realistic_categories, realistic_feeds, realistic_ent
     client.get_starred_entries = AsyncMock(return_value=[e for e in realistic_entries if e.starred])
     client.refresh_feed = AsyncMock()
     client.refresh_all_feeds = AsyncMock()
-    client.toggle_starred = AsyncMock()
+    client.set_starred = AsyncMock()
     client.change_entry_status = AsyncMock()
     client.save_entry = AsyncMock()
     client.close = AsyncMock()

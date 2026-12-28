@@ -143,7 +143,7 @@ class Feed:
     password: str = ""
     user_agent: str = ""
     proxy_url: str = ""
-    ignore_https_errors: bool = False
+    allow_self_signed_certificates: bool = False
     # Rules & filtering (API uses blocklist_rules and keeplist_rules, not blocking_rules and keep_rules)
     scraper_rules: str = ""
     rewrite_rules: str = ""
@@ -156,7 +156,6 @@ class Feed:
     crawler: bool = False
     ignore_http_cache: bool = False
     fetch_via_proxy: bool = False
-    check_interval: int | None = None
 
     @classmethod
     def from_dict(cls, data: dict) -> "Feed":
@@ -177,7 +176,7 @@ class Feed:
             password=_as_str(data.get("password")),
             user_agent=_as_str(data.get("user_agent")),
             proxy_url=_as_str(data.get("proxy_url")),
-            ignore_https_errors=_as_bool(data.get("ignore_https_errors")),
+            allow_self_signed_certificates=_as_bool(data.get("allow_self_signed_certificates")),
             scraper_rules=_as_str(data.get("scraper_rules")),
             rewrite_rules=_as_str(data.get("rewrite_rules")),
             blocklist_rules=_as_str(data.get("blocklist_rules")),
@@ -187,7 +186,6 @@ class Feed:
             crawler=_as_bool(data.get("crawler")),
             ignore_http_cache=_as_bool(data.get("ignore_http_cache")),
             fetch_via_proxy=_as_bool(data.get("fetch_via_proxy")),
-            check_interval=_as_optional_int(data.get("check_interval")),
         )
 
     @property

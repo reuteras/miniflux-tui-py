@@ -81,7 +81,6 @@ class RulesHelperScreen(Screen):
         width: 100%;
         height: auto;
         margin-bottom: 1;
-        line-height: 1.5;
     }
 
     #help-text {

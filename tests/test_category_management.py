@@ -344,18 +344,14 @@ class TestCategoryManagementCRUDOperations:
             screen = cast(CategoryManagementScreen, app.screen)
             initial_count = len(screen.categories)
 
-            # Patch api_call to just return the app
-            with patch("miniflux_tui.ui.screens.category_management.api_call") as mock_api:
-                mock_api.return_value.__enter__.return_value = app
+            # Simulate creating a category
+            await screen._do_create_category("New Category")
+            await pilot.pause()
 
-                # Simulate creating a category
-                await screen._do_create_category("New Category")
-                await pilot.pause()
-
-                # Verify category was added
-                assert len(screen.categories) == initial_count + 1
-                assert screen.categories[-1].title == "New Category"
-                app.client.create_category.assert_called_once_with("New Category")
+            # Verify category was added
+            assert len(screen.categories) == initial_count + 1
+            assert screen.categories[-1].title == "New Category"
+            app.client.create_category.assert_called_once_with("New Category")
 
     async def test_create_category_shows_dialog(self) -> None:
         """Test that create category action shows dialog."""
@@ -400,17 +396,13 @@ class TestCategoryManagementCRUDOperations:
         async with app.run_test() as pilot:
             screen = cast(CategoryManagementScreen, app.screen)
 
-            # Patch api_call
-            with patch("miniflux_tui.ui.screens.category_management.api_call") as mock_api:
-                mock_api.return_value.__enter__.return_value = app
+            # Edit the category
+            await screen._do_edit_category(1, "New Name")
+            await pilot.pause()
 
-                # Edit the category
-                await screen._do_edit_category(1, "New Name")
-                await pilot.pause()
-
-                # Verify category was updated
-                assert screen.categories[0].title == "New Name"
-                app.client.update_category.assert_called_once_with(1, "New Name")
+            # Verify category was updated
+            assert screen.categories[0].title == "New Name"
+            app.client.update_category.assert_called_once_with(1, "New Name")
 
     async def test_edit_category_no_selection(self) -> None:
         """Test editing when no category is selected."""
@@ -472,18 +464,14 @@ class TestCategoryManagementCRUDOperations:
         async with app.run_test() as pilot:
             screen = cast(CategoryManagementScreen, app.screen)
 
-            # Patch api_call
-            with patch("miniflux_tui.ui.screens.category_management.api_call") as mock_api:
-                mock_api.return_value.__enter__.return_value = app
+            # Delete first category
+            await screen._do_delete_category(1, "Category 1")
+            await pilot.pause()
 
-                # Delete first category
-                await screen._do_delete_category(1, "Category 1")
-                await pilot.pause()
-
-                # Verify category was removed
-                assert len(screen.categories) == 1
-                assert screen.categories[0].id == 2
-                app.client.delete_category.assert_called_once_with(1)
+            # Verify category was removed
+            assert len(screen.categories) == 1
+            assert screen.categories[0].id == 2
+            app.client.delete_category.assert_called_once_with(1)
 
     async def test_delete_category_no_selection(self) -> None:
         """Test deleting when no category is selected."""

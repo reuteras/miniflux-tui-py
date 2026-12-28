@@ -10,7 +10,8 @@ from types import TracebackType
 from typing import Any, Self, TypeVar
 
 import requests
-from miniflux import Client as MinifluxClientBase  # type: ignore[import-untyped]
+from miniflux import BadRequest, UnexpectedRedirect  # type: ignore[import-untyped]
+from miniflux import Client as MinifluxClientBase
 
 from miniflux_tui.constants import BACKOFF_FACTOR, MAX_RETRIES
 
@@ -32,6 +33,16 @@ _NON_RETRYABLE_ERRORS: tuple[type[Exception], ...] = (
 )
 
 _PAGE_SIZE = 100
+
+
+class ServerRedirectError(Exception):
+    """The server answered with a redirect, which the client refuses to follow.
+
+    Following it could send the API key to another host.
+    """
+
+    def __init__(self, reason: object) -> None:
+        super().__init__(f"Server redirected the request. Set server_url in your config to the final address (often https://): {reason}")
 
 
 def _parse_entries(raw_entries: object) -> list[Entry]:
@@ -163,6 +174,8 @@ class MinifluxClient:
             except _NON_RETRYABLE_ERRORS:
                 # Certificate failures, bad URLs and HTTP errors will not fix themselves
                 raise
+            except UnexpectedRedirect as e:
+                raise ServerRedirectError(e) from e
             except (ConnectionError, TimeoutError, OSError, BrokenPipeError) as e:
                 # Transient network errors - retry with backoff
                 # OSError covers socket-level errors including stale connections
@@ -267,14 +280,22 @@ class MinifluxClient:
         """Mark an entry as unread with retry logic."""
         await self.change_entry_status(entry_id, "unread")
 
-    async def toggle_starred(self, entry_id: int) -> None:
+    async def set_starred(self, entry_id: int, starred: bool) -> None:
         """
-        Toggle the starred status of an entry with retry logic.
+        Set the starred status of an entry.
+
+        Setting an explicit state is safe to retry. Miniflux servers older than
+        2.3.2 only offer a toggle and reject the request with HTTP 400; for those
+        the toggle is sent once, since retrying it could undo the change.
 
         Args:
             entry_id: ID of the entry
+            starred: Whether the entry should be starred
         """
-        await self._call_with_retry(self.client.toggle_bookmark, entry_id)
+        try:
+            await self._call_with_retry(self.client.update_entries, entry_ids=[entry_id], starred=starred)
+        except BadRequest:
+            await self._call_with_retry(self.client.toggle_bookmark, entry_id, max_retries=1)
 
     async def save_entry(self, entry_id: int) -> None:
         """

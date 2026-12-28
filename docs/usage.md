@@ -138,7 +138,7 @@ The Feed Settings screen is organized into several sections:
 - **Feed Password** - HTTP authentication password for feed server (optional)
 - **Override Default User Agent** - Custom User-Agent header to use for requests (optional)
 - **Proxy URL** - Proxy server for feed requests (optional)
-- **HTTPS Settings** - Toggle HTTPS certificate verification
+- **HTTPS Settings** - Allow self-signed or invalid certificates
 
 #### Rules & Filtering
 
@@ -157,7 +157,6 @@ For detailed documentation on rule syntax, focus on any rule field and press `x`
 - **Last Checked** - Timestamp of the last successful fetch
 - **Parsing Errors** - Count of recent parsing errors
 - **Error Message** - Details of the last parsing error (if any)
-- **Check Interval** - Custom refresh interval in minutes (optional)
 - **Feed ID** - Unique identifier for the feed
 
 #### Danger Zone
@@ -277,8 +276,8 @@ You can organize your feeds into categories via the Miniflux web interface or AP
 
 When deleting a category:
 
-- Feeds in that category will be moved to the default "Uncategorized" category
-- No feeds are deleted, only reassigned
+- All feeds in that category, and their entries, are permanently deleted
+- Move feeds you want to keep to another category first (`X` opens feed settings)
 
 ## Feed Status and Error Indicators
 

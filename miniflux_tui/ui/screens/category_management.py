@@ -185,12 +185,12 @@ class CategoryManagementScreen(Screen):
         Args:
             title: The name of the new category
         """
-        with api_call(self, "creating category") as app:
-            if app is None:
+        with api_call(self, "creating category") as client:
+            if client is None:
                 return
 
             try:
-                new_category = await app.client.create_category(title)
+                new_category = await client.create_category(title)
                 self.categories.append(new_category)
                 self._populate_list()
                 self.app.notify(f"Created category: {title}")
@@ -228,12 +228,12 @@ class CategoryManagementScreen(Screen):
             category_id: ID of the category to update
             new_title: New name for the category
         """
-        with api_call(self, "updating category") as app:
-            if app is None:
+        with api_call(self, "updating category") as client:
+            if client is None:
                 return
 
             try:
-                updated_category = await app.client.update_category(category_id, new_title)
+                updated_category = await client.update_category(category_id, new_title)
                 # Update in our list
                 for i, cat in enumerate(self.categories):
                     if cat.id == category_id:
@@ -256,9 +256,15 @@ class CategoryManagementScreen(Screen):
             """Handle deletion confirmation."""
             self.run_worker(self._do_delete_category(selected.id, selected.title), exclusive=True)
 
+        # The server cascades the delete to the feeds and their entries
+        feed_count = sum(1 for feed in getattr(self.app, "feeds", []) if feed.category_id == selected.id)
+        feeds_text = f"its {feed_count} feed(s)" if feed_count else "any feeds in it"
         dialog = ConfirmDialog(
             title="Delete Category?",
-            message=f"Delete category: {selected.title}?\n\n(Feeds in this category will be moved to Uncategorized)",
+            message=(
+                f"Delete category: {selected.title}?\n\n"
+                f"This also permanently deletes {feeds_text}, including all their entries. This cannot be undone."
+            ),
             confirm_label="Delete",
             cancel_label="Cancel",
             on_confirm=on_confirm,
@@ -272,12 +278,12 @@ class CategoryManagementScreen(Screen):
             category_id: ID of the category to delete
             category_title: Title of the category (for notifications)
         """
-        with api_call(self, "deleting category") as app:
-            if app is None:
+        with api_call(self, "deleting category") as client:
+            if client is None:
                 return
 
             try:
-                await app.client.delete_category(category_id)
+                await client.delete_category(category_id)
                 self.categories = [c for c in self.categories if c.id != category_id]
                 self._populate_list()
                 self.app.notify(f"Deleted category: {category_title}")

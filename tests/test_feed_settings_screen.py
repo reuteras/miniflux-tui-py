@@ -502,10 +502,10 @@ class TestNetworkSettingsFields:
             assert "proxy_url" in feed_settings_screen.dirty_fields
             assert feed_settings_screen._field_values["proxy_url"] == "http://proxy.example.com:8080"
 
-            # Test ignore_https_errors field mapping
-            feed_settings_screen._on_field_changed("ignore-https-errors", True)
-            assert "ignore_https_errors" in feed_settings_screen.dirty_fields
-            assert feed_settings_screen._field_values["ignore_https_errors"] is True
+            # Test allow_self_signed_certificates field mapping
+            feed_settings_screen._on_field_changed("allow-self-signed-certificates", True)
+            assert "allow_self_signed_certificates" in feed_settings_screen.dirty_fields
+            assert feed_settings_screen._field_values["allow_self_signed_certificates"] is True
 
     def test_on_input_changed_for_network_fields(self, feed_settings_screen):
         """Test on_input_changed event handler for network fields."""
@@ -526,7 +526,7 @@ class TestNetworkSettingsFields:
     def test_on_checkbox_changed_for_https_errors(self, feed_settings_screen):
         """Test on_checkbox_changed for HTTPS certificate errors setting."""
         mock_checkbox = MagicMock()
-        mock_checkbox.id = "ignore-https-errors"
+        mock_checkbox.id = "allow-self-signed-certificates"
 
         event = MagicMock()
         event.checkbox = mock_checkbox
@@ -536,8 +536,8 @@ class TestNetworkSettingsFields:
             feed_settings_screen.on_checkbox_changed(event)
 
         assert feed_settings_screen.is_dirty is True
-        assert "ignore_https_errors" in feed_settings_screen.dirty_fields
-        assert feed_settings_screen._field_values["ignore_https_errors"] is True
+        assert "allow_self_signed_certificates" in feed_settings_screen.dirty_fields
+        assert feed_settings_screen._field_values["allow_self_signed_certificates"] is True
 
     def test_collect_network_field_values(self, feed_settings_screen):
         """Test that _collect_field_values returns network field names."""
@@ -545,13 +545,13 @@ class TestNetworkSettingsFields:
             feed_settings_screen._on_field_changed("auth-username", "user123")
             feed_settings_screen._on_field_changed("auth-password", "pass123")
             feed_settings_screen._on_field_changed("user-agent", "CustomAgent/1.0")
-            feed_settings_screen._on_field_changed("ignore-https-errors", True)
+            feed_settings_screen._on_field_changed("allow-self-signed-certificates", True)
 
         updates = feed_settings_screen._collect_field_values()
         assert updates["username"] == "user123"
         assert updates["password"] == "pass123"  # noqa: S105
         assert updates["user_agent"] == "CustomAgent/1.0"
-        assert updates["ignore_https_errors"] is True
+        assert updates["allow_self_signed_certificates"] is True
         assert len(updates) == 4
 
     def test_empty_network_fields_not_collected(self, feed_settings_screen):
@@ -592,7 +592,7 @@ class TestNetworkSettingsIntegration:
             feed_settings_screen._on_field_changed("auth-password", "networkpass")
             feed_settings_screen._on_field_changed("user-agent", "Mozilla/5.0 Custom")
             feed_settings_screen._on_field_changed("proxy-url", "http://proxy.example.com:8080")
-            feed_settings_screen._on_field_changed("ignore-https-errors", True)
+            feed_settings_screen._on_field_changed("allow-self-signed-certificates", True)
 
             # Verify dirty state
             assert feed_settings_screen.is_dirty is True
@@ -604,7 +604,7 @@ class TestNetworkSettingsIntegration:
             assert updates["password"] == "networkpass"  # noqa: S105
             assert updates["user_agent"] == "Mozilla/5.0 Custom"
             assert updates["proxy_url"] == "http://proxy.example.com:8080"
-            assert updates["ignore_https_errors"] is True
+            assert updates["allow_self_signed_certificates"] is True
 
     @pytest.mark.asyncio
     async def test_mixed_general_and_network_settings_edit(self, feed_settings_screen):
@@ -613,14 +613,14 @@ class TestNetworkSettingsIntegration:
             # Modify both general and network fields
             feed_settings_screen._on_field_changed("feed-title", "Updated Title")
             feed_settings_screen._on_field_changed("auth-username", "user456")
-            feed_settings_screen._on_field_changed("ignore-https-errors", True)
+            feed_settings_screen._on_field_changed("allow-self-signed-certificates", True)
 
         updates = feed_settings_screen._collect_field_values()
         # Should have 3 updates total
         assert len(updates) == 3
         assert updates["title"] == "Updated Title"
         assert updates["username"] == "user456"
-        assert updates["ignore_https_errors"] is True
+        assert updates["allow_self_signed_certificates"] is True
 
     @pytest.mark.asyncio
     async def test_network_settings_save_workflow(self, feed_settings_screen):
@@ -806,97 +806,23 @@ class TestRulesAndFilteringIntegration:
             assert feed_settings_screen.dirty_fields == {}
 
 
-class TestFeedInformationFields:
-    """Test Feed Information field handling."""
-
-    def test_feed_information_field_mapping(self, feed_settings_screen):
-        """Test that feed information widget IDs are correctly mapped."""
-        with patch.object(feed_settings_screen, "query_one"):
-            # Test check interval field mapping
-            feed_settings_screen._on_field_changed("check-interval", "60")
-            assert "check_interval" in feed_settings_screen.dirty_fields
-            assert feed_settings_screen._field_values["check_interval"] == "60"
-
-    def test_collect_feed_information_field_values(self, feed_settings_screen):
-        """Test that _collect_field_values returns feed information field names."""
-        with patch.object(feed_settings_screen, "query_one"):
-            feed_settings_screen._on_field_changed("check-interval", "120")
-
-        updates = feed_settings_screen._collect_field_values()
-        assert updates["check_interval"] == 120  # Converted to integer
-        assert len(updates) == 1
-
-    def test_empty_check_interval_not_collected(self, feed_settings_screen):
-        """Test that empty check interval is not collected if not modified."""
-        # Don't modify check interval
-        updates = feed_settings_screen._collect_field_values()
-        # Should have no check_interval since nothing was modified
-        assert "check_interval" not in updates
-
-    def test_original_values_with_feed_information(self, feed_settings_screen):
-        """Test that original values are stored for feed information fields."""
-        with patch.object(feed_settings_screen, "query_one"):
-            feed_settings_screen._on_field_changed("check-interval", "30")
-
-        # Original value should be None for new field
-        assert feed_settings_screen.original_values["check_interval"] is None
-
-
-class TestFeedInformationIntegration:
-    """Integration tests for Feed Information workflow."""
+class TestCombinedSectionsIntegration:
+    """Integration tests for edits spanning several sections."""
 
     @pytest.mark.asyncio
-    async def test_feed_information_edit_workflow(self, feed_settings_screen):
-        """Test complete workflow for editing Feed Information."""
-        with patch.object(feed_settings_screen, "query_one"):
-            # Simulate user edit for check interval
-            feed_settings_screen._on_field_changed("check-interval", "45")
-
-            # Verify dirty state
-            assert feed_settings_screen.is_dirty is True
-            assert "check_interval" in feed_settings_screen.dirty_fields
-
-            # Collect values
-            updates = feed_settings_screen._collect_field_values()
-            assert updates["check_interval"] == 45  # Converted to integer
-
-    @pytest.mark.asyncio
-    async def test_combined_all_four_sections_edit(self, feed_settings_screen):
-        """Test workflow when fields from all four sections are modified."""
+    async def test_combined_sections_edit(self, feed_settings_screen):
+        """Test workflow when fields from all sections are modified."""
         with patch.object(feed_settings_screen, "query_one"):
             # Modify fields from each section
             feed_settings_screen._on_field_changed("feed-title", "Updated")  # General
             feed_settings_screen._on_field_changed("auth-username", "user")  # Network
             feed_settings_screen._on_field_changed("scraper-rules", "div")  # Rules
-            feed_settings_screen._on_field_changed("check-interval", "60")  # Feed Info
 
         updates = feed_settings_screen._collect_field_values()
-        # Should have 4 updates total
-        assert len(updates) == 4
+        assert len(updates) == 3
         assert updates["title"] == "Updated"
         assert updates["username"] == "user"
         assert updates["scraper_rules"] == "div"
-        assert updates["check_interval"] == 60  # Converted to integer
-
-    @pytest.mark.asyncio
-    async def test_feed_information_save_workflow(self, feed_settings_screen):
-        """Test save workflow with feed information changes."""
-        with patch.object(feed_settings_screen, "query_one"):
-            # Modify feed information
-            feed_settings_screen._on_field_changed("check-interval", "30")
-
-            # Verify dirty before save
-            assert feed_settings_screen.is_dirty is True
-
-            # Prepare for save
-            feed_settings_screen._collect_field_values = MagicMock(return_value={"check_interval": "30"})
-
-            # Save
-            await feed_settings_screen.action_save_changes()
-
-            # Verify clean after save
-            assert feed_settings_screen.is_dirty is False
-            assert feed_settings_screen.dirty_fields == {}
 
 
 class TestDeleteFeedFunctionality:
@@ -1448,12 +1374,11 @@ class TestChangeFieldCounting:
                     "auth-password": "password",
                     "user-agent": "user_agent",
                     "proxy-url": "proxy_url",
-                    "ignore-https-errors": "ignore_https_errors",
+                    "allow-self-signed-certificates": "allow_self_signed_certificates",
                     "scraper-rules": "scraper_rules",
                     "rewrite-rules": "rewrite_rules",
                     "blocklist-rules": "blocklist_rules",
                     "keeplist-rules": "keeplist_rules",
-                    "check-interval": "check_interval",
                 }.get(widget_id)
             )
 
@@ -1477,12 +1402,11 @@ class TestChangeFieldCounting:
                 "auth-password": "password",
                 "user-agent": "user_agent",
                 "proxy-url": "proxy_url",
-                "ignore-https-errors": "ignore_https_errors",
+                "allow-self-signed-certificates": "allow_self_signed_certificates",
                 "scraper-rules": "scraper_rules",
                 "rewrite-rules": "rewrite_rules",
                 "blocklist-rules": "blocklist_rules",
                 "keeplist-rules": "keeplist_rules",
-                "check-interval": "check_interval",
             }
 
             def get_value(widget_id):
@@ -1513,12 +1437,11 @@ class TestChangeFieldCounting:
                 "auth-password": "password",
                 "user-agent": "user_agent",
                 "proxy-url": "proxy_url",
-                "ignore-https-errors": "ignore_https_errors",
+                "allow-self-signed-certificates": "allow_self_signed_certificates",
                 "scraper-rules": "scraper_rules",
                 "rewrite-rules": "rewrite_rules",
                 "blocklist-rules": "blocklist_rules",
                 "keeplist-rules": "keeplist_rules",
-                "check-interval": "check_interval",
             }
 
             def get_value(widget_id):
@@ -1551,12 +1474,11 @@ class TestChangeFieldCounting:
                 "auth-password": "password",
                 "user-agent": "user_agent",
                 "proxy-url": "proxy_url",
-                "ignore-https-errors": "ignore_https_errors",
+                "allow-self-signed-certificates": "allow_self_signed_certificates",
                 "scraper-rules": "scraper_rules",
                 "rewrite-rules": "rewrite_rules",
                 "blocklist-rules": "blocklist_rules",
                 "keeplist-rules": "keeplist_rules",
-                "check-interval": "check_interval",
             }
 
             def get_value(widget_id):
@@ -1587,12 +1509,11 @@ class TestChangeFieldCounting:
                 "auth-password": "password",
                 "user-agent": "user_agent",
                 "proxy-url": "proxy_url",
-                "ignore-https-errors": "ignore_https_errors",
+                "allow-self-signed-certificates": "allow_self_signed_certificates",
                 "scraper-rules": "scraper_rules",
                 "rewrite-rules": "rewrite_rules",
                 "blocklist-rules": "blocklist_rules",
                 "keeplist-rules": "keeplist_rules",
-                "check-interval": "check_interval",
             }
 
             def get_value(widget_id):

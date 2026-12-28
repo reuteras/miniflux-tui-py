@@ -177,8 +177,9 @@ class TestApiCallContextManager:
             with api_call(mock_screen, "test operation") as _:
                 raise Exception(error_msg)
         finally:
-            # Verify error was logged (generic exceptions are only logged, not notified)
+            # Verify error was logged and shown to the user
             mock_screen.log.assert_called()
+            assert "Some error" in mock_screen.notify.call_args[0][0]
 
     @pytest.mark.asyncio
     async def test_api_call_no_client_available(self):

@@ -78,15 +78,12 @@ class TestTolerantModels:
         assert entry.image_enclosures[0].url == "https://x/a.png"
 
     def test_feed_with_odd_types(self) -> None:
-        feed = Feed.from_dict(
-            {"id": "5", "title": None, "category_id": "abc", "parsing_error_count": "3", "disabled": 1, "check_interval": None}
-        )
+        feed = Feed.from_dict({"id": "5", "title": None, "category_id": "abc", "parsing_error_count": "3", "disabled": 1})
         assert feed.id == 5
         assert feed.title == ""
         assert feed.category_id is None
         assert feed.parsing_error_count == 3
         assert feed.disabled is True
-        assert feed.check_interval is None
 
     def test_category_without_title(self) -> None:
         assert Category.from_dict({"id": 1}).title == ""

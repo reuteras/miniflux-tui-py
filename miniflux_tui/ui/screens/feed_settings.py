@@ -39,14 +39,12 @@ WIDGET_FIELD_MAPPING: dict[str, str] = {
     "proxy-url": "proxy_url",
     "crawler": "crawler",
     "ignore-http-cache": "ignore_http_cache",
-    "ignore-https-errors": "ignore_https_errors",
+    "allow-self-signed-certificates": "allow_self_signed_certificates",
     # Rules & Filtering
     "scraper-rules": "scraper_rules",
     "rewrite-rules": "rewrite_rules",
     "blocklist-rules": "blocklist_rules",
     "keeplist-rules": "keeplist_rules",
-    # Feed Information
-    "check-interval": "check_interval",
 }
 
 
@@ -452,8 +450,8 @@ class FeedSettingsScreen(Screen):
             # Allow self-signed or invalid certificates
             yield Checkbox(
                 label="Allow self-signed or invalid certificates",
-                value=self.feed.ignore_https_errors,
-                id="ignore-https-errors",
+                value=self.feed.allow_self_signed_certificates,
+                id="allow-self-signed-certificates",
                 classes="field-value",
             )
 
@@ -532,14 +530,6 @@ class FeedSettingsScreen(Screen):
                     id="error-message",
                     classes="field-value",
                 )
-
-            # Check Interval
-            yield Static("Check Interval (minutes, optional)", classes="field-label")
-            yield Input(
-                value=str(self.feed.check_interval or ""),
-                id="check-interval",
-                classes="field-value",
-            )
 
             # Feed ID (on one line)
             with Container(classes="field-group"):
@@ -709,12 +699,11 @@ class FeedSettingsScreen(Screen):
             "proxy_url": ("proxy-url", ""),
             "crawler": ("crawler", False),
             "ignore_http_cache": ("ignore-http-cache", False),
-            "ignore_https_errors": ("ignore-https-errors", False),
+            "allow_self_signed_certificates": ("allow-self-signed-certificates", False),
             "scraper_rules": ("scraper-rules", ""),
             "rewrite_rules": ("rewrite-rules", ""),
             "blocklist_rules": ("blocklist-rules", ""),
             "keeplist_rules": ("keeplist-rules", ""),
-            "check_interval": ("check-interval", ""),
         }
 
         return {name: self._get_widget_value_for_field(widget_id) or default for name, (widget_id, default) in field_map.items()}
@@ -992,7 +981,7 @@ class FeedSettingsScreen(Screen):
     def _collect_field_values(self) -> dict[str, Any]:
         """Collect all modified field values for API update.
 
-        Handles type conversions for specific fields (e.g., check_interval to int).
+        Handles type conversions for specific fields (e.g., category_id to int).
 
         Returns:
             Dictionary of field_name: new_value for dirty fields
@@ -1006,7 +995,7 @@ class FeedSettingsScreen(Screen):
                     value = self._field_values[field_name]
 
                     # Type conversions for specific fields
-                    if field_name in {"check_interval", "category_id"}:
+                    if field_name == "category_id":
                         # Convert to int or None
                         if value and str(value).strip():
                             try:
@@ -1084,15 +1073,12 @@ class FeedSettingsScreen(Screen):
             "proxy_url": self.feed.proxy_url or "",
             "crawler": self.feed.crawler,
             "ignore_http_cache": self.feed.ignore_http_cache,
-            "ignore_https_errors": self.feed.ignore_https_errors,
+            "allow_self_signed_certificates": self.feed.allow_self_signed_certificates,
             # Rules & Filtering
             "scraper_rules": self.feed.scraper_rules or "",
             "rewrite_rules": self.feed.rewrite_rules or "",
             "blocklist_rules": self.feed.blocklist_rules or "",
             "keeplist_rules": self.feed.keeplist_rules or "",
-            # Feed Information
-            # Convert check_interval to string to match Input widget value type
-            "check_interval": str(self.feed.check_interval) if self.feed.check_interval else "",
         }
 
     def _update_category_selector(self) -> None:
@@ -1159,7 +1145,7 @@ class FeedSettingsScreen(Screen):
             Current value or None if widget not found
         """
         try:
-            # Input widgets (title, URLs, usernames, intervals)
+            # Input widgets (title, URLs, usernames)
             input_widgets = {
                 "feed-title",
                 "site-url",
@@ -1168,7 +1154,6 @@ class FeedSettingsScreen(Screen):
                 "auth-password",
                 "user-agent",
                 "proxy-url",
-                "check-interval",
             }
             if widget_id in input_widgets:
                 return self.query_one(f"#{widget_id}", Input).value
@@ -1189,7 +1174,7 @@ class FeedSettingsScreen(Screen):
                 "feed-disabled",
                 "crawler",
                 "ignore-http-cache",
-                "ignore-https-errors",
+                "allow-self-signed-certificates",
             }
             if widget_id in checkbox_widgets:
                 return self.query_one(f"#{widget_id}", Checkbox).value
