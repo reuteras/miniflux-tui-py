@@ -13,6 +13,7 @@ from importlib import metadata
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+import requests
 from textual.markup import escape as _escape_textual_markup
 
 if TYPE_CHECKING:
@@ -227,16 +228,22 @@ def api_call(screen: Any, operation_name: str = "Operation") -> Generator[Any, N
 
     try:
         yield client
-    except TimeoutError:
+    except (TimeoutError, requests.exceptions.Timeout):
         screen.notify(f"Request timeout during {operation_name}", severity="error")
         screen.log(f"Timeout during {operation_name}")
-    except ConnectionError:
+    except requests.exceptions.SSLError as e:
+        # Subclass of requests' ConnectionError, but needs a different fix by the user
+        screen.notify(f"TLS certificate error during {operation_name}", severity="error")
+        screen.log(f"TLS error during {operation_name}: {e}")
+    except (ConnectionError, requests.exceptions.ConnectionError):
         screen.notify(f"Connection failed during {operation_name}", severity="error")
         screen.log(f"Connection error during {operation_name}")
     except ValueError as e:
-        screen.notify(f"Invalid input during {operation_name}: {e}", severity="error")
+        screen.notify(f"Invalid input during {operation_name}: {e}", severity="error", markup=False)
         screen.log(f"ValueError during {operation_name}: {e}")
     except Exception as e:
+        # The text may come from the server, so it must not be parsed as markup
+        screen.notify(f"Error during {operation_name}: {e}", severity="error", markup=False)
         screen.log(f"Unexpected error during {operation_name}: {e}")
 
 

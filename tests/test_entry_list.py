@@ -1632,14 +1632,14 @@ class TestEntryActionBehaviour:
         screen.notify = MagicMock()
 
         mock_client = AsyncMock()
-        mock_client.toggle_starred = AsyncMock()
+        mock_client.set_starred = AsyncMock()
         mock_app = MagicMock()
         mock_app.client = mock_client
 
         with patch.object(type(screen), "app", new_callable=lambda: property(lambda _: mock_app)):
             await screen.action_toggle_star()
 
-        mock_client.toggle_starred.assert_awaited_once_with(entry_item.entry.id)
+        mock_client.set_starred.assert_awaited_once_with(entry_item.entry.id, True)
         assert entry_item.entry.starred is True
         screen._populate_list.assert_called_once()
         assert "Entry starred" in screen.notify.call_args[0][0]

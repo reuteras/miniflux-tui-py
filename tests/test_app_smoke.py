@@ -31,7 +31,7 @@ class _FakeClient:
     async def get_starred_entries(self, limit=None):
         return self._entries[:limit]
 
-    async def toggle_starred(self, _entry_id):  # pragma: no cover - side-effect free
+    async def set_starred(self, _entry_id, _starred):  # pragma: no cover - side-effect free
         return None
 
     async def change_entry_status(self, _entry_id, _status):  # pragma: no cover

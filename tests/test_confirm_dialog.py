@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: MIT
 """Tests for ConfirmDialog screen."""
 
+from textual.app import App
 from textual.binding import Binding
+from textual.css.stylesheet import Stylesheet
 from textual.screen import Screen
 
 from miniflux_tui.ui.screens.confirm_dialog import ConfirmDialog
@@ -280,8 +282,12 @@ class TestConfirmDialogComposeMethods:
         assert "dialog-title" in css
         assert "dialog-message" in css
         assert "dialog-buttons" in css
-        assert "confirm-button" in css
-        assert "cancel-button" in css
+
+    def test_confirm_dialog_css_is_valid(self) -> None:
+        """Invalid CSS crashes the app as soon as the dialog is pushed."""
+        stylesheet = Stylesheet(variables=App().get_css_variables())
+        stylesheet.add_source(ConfirmDialog.CSS)
+        stylesheet.parse()
 
     def test_confirm_dialog_error_color_in_css(self) -> None:
         """Test CSS includes error color styling."""

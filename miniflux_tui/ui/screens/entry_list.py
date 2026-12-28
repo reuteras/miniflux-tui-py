@@ -1514,11 +1514,12 @@ class EntryListScreen(Screen):
                 if client is None:
                     return
 
-                # Call API to toggle star
-                await client.toggle_starred(highlighted.entry.id)
+                # Call API to persist the new state
+                starred = not highlighted.entry.starred
+                await client.set_starred(highlighted.entry.id, starred)
 
                 # Update local state
-                highlighted.entry.starred = not highlighted.entry.starred
+                highlighted.entry.starred = starred
 
                 # Try incremental update first; fall back to full refresh if needed
                 if not self._update_single_item(highlighted.entry):
@@ -1583,22 +1584,21 @@ class EntryListScreen(Screen):
             if client is None:
                 return
 
-            try:
-                # Mark all entries as read via API
-                await client.mark_all_as_read()
+            unread_entries = [entry for entry in self.sorted_entries if entry.is_unread]
+            if not unread_entries:
+                return
 
-                # Update local state for all visible entries
-                for entry in self.sorted_entries:
-                    if entry.is_unread:
-                        entry.status = "read"
+            # Only the listed entries: active filters must not mark hidden ones
+            await client.mark_all_as_read([entry.id for entry in unread_entries])
 
-                # Refresh the list to show updated states
-                self._populate_list()
+            for entry in unread_entries:
+                entry.status = "read"
 
-                # Notify user
-                self.notify("All entries marked as read")
-            except Exception as e:
-                self.notify(f"Error marking all as read: {e}", severity="error")
+            # Refresh the list to show updated states
+            self._populate_list()
+
+            # Notify user
+            self.notify(f"Marked {len(unread_entries)} entries as read")
 
     def _get_view_display_name(self) -> str:
         """Get display name for current view."""

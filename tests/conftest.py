@@ -167,7 +167,7 @@ def async_client_factory(sample_entries, sample_categories):
         client.get_starred_entries = AsyncMock(return_value=(sample_entries[:1] if starred is None else starred))
         client.refresh_feed = AsyncMock()
         client.refresh_all_feeds = AsyncMock()
-        client.toggle_starred = AsyncMock()
+        client.set_starred = AsyncMock()
         client.change_entry_status = AsyncMock()
         client.save_entry = AsyncMock()
         return client

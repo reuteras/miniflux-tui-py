@@ -80,7 +80,7 @@ Screen for managing categories (create, edit, delete, view).
 - **Category listing**: Shows all available categories
 - **Create categories**: Add new categories with custom names
 - **Edit categories**: Modify existing category names
-- **Delete categories**: Remove categories (feeds are reassigned to Uncategorized)
+- **Delete categories**: Remove categories, including their feeds and entries
 - **Navigation**: Vim-style cursor movement (j/k)
 
 ### Category Management Actions
@@ -100,7 +100,7 @@ All category operations use the Miniflux API:
 
 - **Creating**: Adds a new category with validation (names cannot be empty)
 - **Editing**: Updates the name of an existing category
-- **Deleting**: Removes a category and reassigns its feeds to Uncategorized
+- **Deleting**: Removes a category and permanently deletes its feeds and their entries
 
 All operations provide user feedback via notifications and handle errors gracefully.
 

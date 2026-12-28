@@ -136,7 +136,6 @@ Access comprehensive feed configuration with `X` key.
 - Last check timestamp
 - Parsing error count
 - Error messages
-- Check interval customization
 - Feed ID
 
 **Danger Zone**

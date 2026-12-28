@@ -373,16 +373,17 @@ class TestMinifluxClientActions:
             await client.mark_as_unread(123)
 
     @pytest.mark.asyncio
-    async def test_toggle_starred(self):
-        """Test toggling starred status."""
+    async def test_set_starred(self):
+        """Test that an explicit starred state is sent, not a toggle."""
         with patch("miniflux_tui.api.client.MinifluxClientBase") as mock_base_class:
             mock_client = MagicMock()
             mock_base_class.return_value = mock_client
-            mock_client.toggle_bookmark.return_value = None
 
             client = MinifluxClient("http://localhost:8080", "test-key")
-            # Should not raise
-            await client.toggle_starred(123)
+            await client.set_starred(123, True)
+
+            mock_client.update_entries.assert_called_once_with(entry_ids=[123], starred=True)
+            mock_client.toggle_bookmark.assert_not_called()
 
     @pytest.mark.asyncio
     async def test_save_entry(self):

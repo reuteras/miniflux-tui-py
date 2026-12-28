@@ -673,8 +673,9 @@ class EntryReaderScreen(Screen):
         app = self._resolve_app()
         if app and app.client:
             try:
-                await app.client.toggle_starred(self.entry.id)
-                self.entry.starred = not self.entry.starred
+                starred = not self.entry.starred
+                await app.client.set_starred(self.entry.id, starred)
+                self.entry.starred = starred
                 status = "starred" if self.entry.starred else "unstarred"
                 self.notify(f"Entry {status}")
 

@@ -23,8 +23,8 @@ class EntryApiClientProtocol(Protocol):
         """Re-open the entry in Miniflux."""
         raise NotImplementedError
 
-    async def toggle_starred(self, entry_id: int) -> None:
-        """Toggle the starred state of the entry."""
+    async def set_starred(self, entry_id: int, starred: bool) -> None:
+        """Set the starred state of the entry."""
         raise NotImplementedError
 
     async def save_entry(self, entry_id: int) -> None:

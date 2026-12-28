@@ -10,7 +10,7 @@
       members:
         - __init__
         - change_entry_status
-        - toggle_starred
+        - set_starred
         - save_entry
         - get_entries
         - get_unread_count

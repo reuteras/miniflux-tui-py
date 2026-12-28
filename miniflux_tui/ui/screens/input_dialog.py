@@ -40,9 +40,8 @@ class InputDialog(Screen):
     }
 
     InputDialog #dialog-title {
-        dock: top;
-        height: 1;
-        padding: 1 2;
+        height: auto;
+        padding: 0 2;
         background: $accent;
         color: $text;
         text-align: center;
