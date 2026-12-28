@@ -122,6 +122,7 @@ class HelpScreen(Screen):
             yield Static("  y               Share: copy a public link to the entry")
             yield Static("  U               Stop sharing the entry")
             yield Static("  o or v          Open in browser")
+            yield Static("  w               Export as a Markdown file")
             yield Static("  d               Download/fetch original content")
             yield Static("  D               Download it and save it on the server")
             yield Static("  Tab/Shift+Tab   Navigate links in content")

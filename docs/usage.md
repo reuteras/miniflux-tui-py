@@ -455,6 +455,7 @@ In the entry reader, you can also:
 | `o`       | Open in your default browser       |
 | `d`       | Fetch the original article content |
 | `Shift+D` | Fetch it and save it on the server |
+| `w`       | Export the entry as a Markdown file |
 | `x`       | Open scraping rule helper for feed |
 | `i`       | Show system status                 |
 | `Shift+S` | Show TUI settings                  |
@@ -465,6 +466,12 @@ In the entry reader, you can also:
 `d` only shows the original article in the app. `Shift+D` also stores it on the server, so all your clients show it and search finds its text. It replaces the content that came from the feed, so the app asks first. This needs Miniflux 2.2.8 or newer.
 
 Miniflux can replace a saved article with the feed's version when it refreshes the feed. To prevent this, turn on "Ignore entry updates" in the feed settings (`X`). Feeds with "Fetch original content" turned on are not affected.
+
+### Exporting Entries
+
+Press `w` in the entry reader to save the entry as a Markdown file. The file has the text you see in the reader, so press `d` first if you want the original article. It starts with the title, URL, feed and publication date as YAML front matter, which note apps such as Obsidian can read. Images stay links to the web.
+
+Files are saved in `~/Documents/miniflux`, with names such as `2026-12-28-article-title-12345.md`. Set `directory` under `[export]` in the [configuration](configuration.md#export-settings) to use another folder. If the file already exists, the app asks before replacing it.
 
 ## Tips and Tricks
 
@@ -539,6 +546,7 @@ Press `?` in the application at any time to see this same reference in a help sc
 | o               | Open in browser                    |
 | d               | Fetch original content             |
 | Shift+D         | Fetch it and save it on the server |
+| w               | Export as a Markdown file          |
 | X               | Open feed settings                 |
 | x               | Open scraping rule helper          |
 | b or Esc        | Back to list                       |

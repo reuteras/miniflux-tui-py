@@ -19,6 +19,7 @@ This page provides a comprehensive overview of all features available in miniflu
 - Star/unstar entries to bookmark for later (`f`)
 - Automatically mark entries as read when navigating away
 - Save entries to third-party services like Pocket or Instapaper (`e`)
+- Export entries as Markdown files (`w` in the reader)
 - Share entries through a public link (`y` in the reader, Miniflux 2.3.6 or newer)
 
 **Content Display**

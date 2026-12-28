@@ -79,6 +79,15 @@ show_info_messages = true
   - `true` - Show all messages including info (default)
   - `false` - Show only warnings and errors
 
+### Export Settings
+
+```toml
+[export]
+directory = "~/notes/articles"
+```
+
+- **directory**: Folder in which `w` in the entry reader saves entries as Markdown files. It must be an absolute path or start with `~`, and is created when needed (default: `~/Documents/miniflux`)
+
 ## Example Configuration
 
 ```toml
