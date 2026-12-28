@@ -83,13 +83,20 @@ class Category:
 
     id: int
     title: str
+    hide_globally: bool = False  # Keep its entries out of the unread list
+    feed_count: int | None = None  # Counts are only set when requested
+    total_unread: int | None = None
 
     @classmethod
     def from_dict(cls, data: dict) -> "Category":
         """Create a Category from API response data."""
+        feed_count, total_unread = data.get("feed_count"), data.get("total_unread")
         return cls(
             id=_as_int(data["id"]),
             title=_as_str(data.get("title")),
+            hide_globally=_as_bool(data.get("hide_globally")),
+            feed_count=None if feed_count is None else _as_int(feed_count),
+            total_unread=None if total_unread is None else _as_int(total_unread),
         )
 
 

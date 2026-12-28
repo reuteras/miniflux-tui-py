@@ -99,6 +99,8 @@ class HelpScreen(Screen):
 
             yield Static("[bold yellow]Category Management View[/bold yellow]")
             yield Static("  ↑/↓ or k/j      Navigate categories")
+            yield Static("  Enter           Open unread entries of the category")
+            yield Static("  v               Hide from the unread list, or show again")
             yield Static("  n               Create new category")
             yield Static("  e               Edit selected category name")
             yield Static("  d               Delete selected category")

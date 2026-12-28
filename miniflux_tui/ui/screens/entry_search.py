@@ -221,7 +221,13 @@ class EntrySearchScreen(EntryResultsScreen):
 
     def _update_subtitle(self) -> None:
         """Show the search and how many of the matches are loaded."""
-        name = f"Search: {self.search.query}" if self.search.query else "Search"
+        scope = ""
+        if self.search.feed_id is not None:
+            scope = next((feed.title for feed in self.app.feeds if feed.id == self.search.feed_id), "")
+        elif self.search.category_id is not None:
+            scope = self._get_category_title(self.search.category_id)
+        name = " in ".join(part for part in (self.search.query, scope) if part)
+        name = f"Search: {name}" if name else "Search"
         count = f"{len(self.entries)} of {self.total}" if self.total > len(self.entries) else str(len(self.entries))
         self.sub_title = f"{name} | {count} found | Sort: {self.current_sort.title()}"
 

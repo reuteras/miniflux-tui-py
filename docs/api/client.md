@@ -13,6 +13,7 @@
         - set_starred
         - save_entry
         - search_entries
+        - set_category_hidden
         - share_entry
         - unshare_entry
         - sync_entries

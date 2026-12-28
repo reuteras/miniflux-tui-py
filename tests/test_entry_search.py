@@ -215,6 +215,18 @@ class TestSearchFlow:
         assert _shown(pilot) == [10, 11]
 
 
+async def test_filter_loaded_entries_with_enter(pilot, client):
+    """Enter in the / dialog applies the filter."""
+    await _search(pilot, "a")
+    await pilot.press("slash")
+    await pilot.pause()
+    await pilot.press(*"entry", "space", "1", "0", "enter")
+    await _settle(pilot)
+    assert isinstance(pilot.app.screen, EntrySearchScreen)
+    assert _shown(pilot) == [10]
+    client.search_entries.assert_awaited_once()
+
+
 class TestResultScreenNavigation:
     """History and search are lists on top of the main list."""
 

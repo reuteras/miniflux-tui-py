@@ -67,7 +67,7 @@ Cycle through modes with `s` key.
 - Collapse all feeds with `Shift+Z`
 - Visual feed status indicators (errors, disabled state)
 
-**Group by Category** (`c` to toggle)
+**Group by Category** (`Shift+C` to toggle)
 
 - Entries organized by category
 - Same expand/collapse controls as feed grouping
@@ -190,21 +190,23 @@ Typical workflow: `Shift+R` → keep reading → `,` → continue using app whil
 
 ## Category Management
 
-Access with `Shift+M` key.
+Access with `g` followed by `Shift+C`.
 
 **Category Operations**
 
 - Create new categories (`n`)
 - Rename categories (`e`)
 - Delete categories (`d` with confirmation)
-- View all categories and feed counts
+- View all categories with unread and feed counts
+- Open the unread entries of a category (`Enter`)
+- Hide categories from the unread list (`v`)
 
 **Category Organization**
 
 - Move feeds between categories via feed settings
-- Organize entries by category with `c` key
+- Organize entries by category with `Shift+C`
 - Uncategorized feeds handled automatically
-- No feeds deleted when deleting categories (moved to default)
+- Deleting a category also deletes its feeds and their entries
 
 ## Reading History
 

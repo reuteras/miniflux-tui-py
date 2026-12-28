@@ -65,7 +65,7 @@ group_collapsed = false
   - Applies to:
     - Initial startup when `default_group_by_feed = true`
     - When toggling feed grouping with `g` key
-    - When toggling category grouping with `c` key
+    - When toggling category grouping with `Shift+C`
   - Tip: Set to `true` for a cleaner view with many feeds/categories
 
 ### UI Settings

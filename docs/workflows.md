@@ -18,7 +18,7 @@ quickly between screens.
   collapse the focused feed.
 - When grouping is enabled, `Shift+G` expands every feed and `Shift+Z` collapses
   them.
-- If categories are available, press `c` to toggle category grouping—feed
+- If categories are available, press `Shift+C` to toggle category grouping—feed
   grouping is disabled automatically to keep the hierarchy predictable.
 
 ## Filtering Your Reading Queue
