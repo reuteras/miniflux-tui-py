@@ -31,9 +31,10 @@ quickly between screens.
 
 ## Searching
 
-- Hit `/` to activate search (or call `set_search_term()` from automation).
-- Once a search term is set, results update live; press `/` again to clear the
-  filter or use the “Search cleared” notification shortcut.
+- Hit `/` to filter the loaded entries (or call `set_search_term()` from
+  automation). Press `/` again and submit an empty term to clear the filter.
+- Hit `Shift+F` to search all entries on the server, including read ones, by
+  text, category, feed, status, star or date. `Escape` returns to the list.
 
 ## Reader Actions
 

@@ -13,7 +13,7 @@ from textual.screen import Screen
 from textual.timer import Timer
 from textual.widgets import Footer, Header, Label, ListItem, ListView
 
-from miniflux_tui.api.models import Category, Entry
+from miniflux_tui.api.models import Category, Entry, EntrySearch
 from miniflux_tui.constants import (
     FOLD_COLLAPSED,
     FOLD_EXPANDED,
@@ -273,6 +273,7 @@ class EntryListScreen(Screen):
         Binding("x", "scraping_helper", "Scraping Helper", show=False),
         # Search and help
         Binding("slash", "search", "Search"),
+        Binding("F", "search_server", "Search All"),
         Binding("question_mark", "show_help", "Help"),
         # Mode-specific (these are handled by g_prefix_mode)
         # g+u = unread, g+b = starred, g+c = categories, g+f = feeds, g+h = history, g+s = settings
@@ -2313,11 +2314,34 @@ class EntryListScreen(Screen):
         # Show input dialog with current search term as initial value
         dialog = InputDialog(
             title="Search Entries",
-            label="Search in titles and content:",
+            label="Filter loaded entries by title or content:",
             value=self.search_term,
             on_submit=on_search_submit,
         )
         self.app.push_screen(dialog)
+
+    def action_search_server(self) -> None:
+        """Search all entries on the server, not only the loaded ones."""
+        self._open_search_form(EntrySearch())
+
+    def _open_search_form(self, search: EntrySearch) -> None:
+        """Open the server search form.
+
+        Args:
+            search: Values to start with
+        """
+        # Imported here because the results screen extends this class
+        from miniflux_tui.ui.screens.entry_search import EntrySearchForm  # noqa: PLC0415
+
+        def on_close(result: EntrySearch | None) -> None:
+            if result is not None:
+                self._run_search(result)
+
+        self.app.push_screen(EntrySearchForm(search, self.app.categories, self.app.feeds), on_close)
+
+    def _run_search(self, search: EntrySearch) -> None:
+        """Show the results of a server search."""
+        self.app.push_search_screen(search)
 
     def set_search_term(self, search_term: str) -> None:
         """Set search term and filter entries.

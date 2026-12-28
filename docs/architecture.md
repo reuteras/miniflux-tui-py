@@ -455,10 +455,9 @@ Ideas that are not started, in rough priority order. Open an issue before workin
 
 The Miniflux API and Python client already support these:
 
-1. **Server-side search**: search all entries, not only the loaded ones, with category, feed and date filters
-2. **Category visibility and counts**: hide a category from the global list and show its feed and unread counts
-3. **Keep fetched content**: optionally store downloaded original content on the server (`update_content`)
-4. **More feed options**: ignore entry updates and fetch through the server's proxy
+1. **Category visibility and counts**: hide a category from the global list and show its feed and unread counts
+2. **Keep fetched content**: optionally store downloaded original content on the server (`update_content`)
+3. **More feed options**: ignore entry updates and fetch through the server's proxy
 
 ### Needs design
 
@@ -476,5 +475,6 @@ Features that need a newer server must fall back or explain why they are unavail
 | Sync by entry IDs                | 2.3.2            | Fetches all entries            |
 | Set starred state                | 2.3.2            | Sends one toggle without retry |
 | Share entries                    | 2.3.6            | Shows an error                 |
+| Phrases, `OR` and `-` in search  | 2.3.2            | Matches entries with all words |
 | Entry blocking and allow rules   | 2.2.10           | Ignored by the server          |
 | Disable HTTP/2                   | 2.1.1            | Ignored by the server          |

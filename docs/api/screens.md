@@ -33,6 +33,16 @@ The main screen showing the list of entries.
 | `action_collapse_feed` | `h`     | Collapse feed        |
 | `action_refresh`       | `r`     | Refresh entries      |
 
+## EntrySearchScreen
+
+Results of a server-side search, opened with `Shift+F` through `EntrySearchForm`.
+Like `EntryHistoryScreen`, it extends `EntryResultsScreen`, an entry list with
+its own content where `,` reloads that content.
+
+::: miniflux_tui.ui.screens.entry_search.EntrySearchScreen
+    options:
+      docstring_style: google
+
 ## EntryReaderScreen
 
 The detailed view for reading a single entry.

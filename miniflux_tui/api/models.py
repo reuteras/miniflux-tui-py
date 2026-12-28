@@ -8,7 +8,7 @@ whole list. Only the ``id`` fields are required.
 """
 
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 
 _EPOCH = datetime.fromtimestamp(0, tz=UTC)
@@ -277,3 +277,16 @@ class Entry:
         if not self.enclosures:
             return []
         return [enc for enc in self.enclosures if enc.is_image]
+
+
+@dataclass(frozen=True)
+class EntrySearch:
+    """What to look for in a server-side entry search. Unset fields do not limit it."""
+
+    query: str = ""
+    category_id: int | None = None
+    feed_id: int | None = None
+    status: str | None = None  # "read" or "unread"
+    starred: bool = False
+    published_from: date | None = None  # First day, in local time
+    published_to: date | None = None  # Last day (inclusive), in local time
