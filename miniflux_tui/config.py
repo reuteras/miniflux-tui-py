@@ -78,6 +78,15 @@ def _is_export_directory(value: object) -> bool:
     return True
 
 
+def _export_validations(export: object) -> list[tuple[bool, str]]:
+    """Return the checks for the export section as (condition, error_message)."""
+    if not isinstance(export, dict):
+        return [(False, "export must be a section: [export]")]
+    if "directory" not in export:
+        return []
+    return [(_is_export_directory(export["directory"]), "export.directory must be an absolute path or start with ~")]
+
+
 def validate_config(config_dict: dict) -> tuple[bool, str]:
     """Validate configuration dictionary.
 
@@ -157,15 +166,7 @@ def validate_config(config_dict: dict) -> tuple[bool, str]:
                 )
             )
 
-        export = config_dict.get("export", {})
-        validations.append((isinstance(export, dict), "export must be a section: [export]"))
-        if isinstance(export, dict) and "directory" in export:
-            validations.append(
-                (
-                    _is_export_directory(export["directory"]),
-                    "export.directory must be an absolute path or start with ~",
-                )
-            )
+        validations.extend(_export_validations(config_dict.get("export", {})))
 
     # Check all validations
     for condition, error_msg in validations:
