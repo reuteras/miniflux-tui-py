@@ -12,6 +12,9 @@
         - change_entry_status
         - set_starred
         - save_entry
+        - share_entry
+        - unshare_entry
+        - sync_entries
         - get_entries
         - get_unread_count
         - get_starred_count

@@ -144,11 +144,15 @@ class Feed:
     user_agent: str = ""
     proxy_url: str = ""
     allow_self_signed_certificates: bool = False
+    disable_http2: bool = False
     # Rules & filtering (API uses blocklist_rules and keeplist_rules, not blocking_rules and keep_rules)
     scraper_rules: str = ""
     rewrite_rules: str = ""
     blocklist_rules: str = ""
     keeplist_rules: str = ""
+    urlrewrite_rules: str = ""
+    block_filter_entry_rules: str = ""
+    keep_filter_entry_rules: str = ""
     # Feed behavior options
     hide_globally: bool = False
     no_media_player: bool = False
@@ -177,10 +181,14 @@ class Feed:
             user_agent=_as_str(data.get("user_agent")),
             proxy_url=_as_str(data.get("proxy_url")),
             allow_self_signed_certificates=_as_bool(data.get("allow_self_signed_certificates")),
+            disable_http2=_as_bool(data.get("disable_http2")),
             scraper_rules=_as_str(data.get("scraper_rules")),
             rewrite_rules=_as_str(data.get("rewrite_rules")),
             blocklist_rules=_as_str(data.get("blocklist_rules")),
             keeplist_rules=_as_str(data.get("keeplist_rules")),
+            urlrewrite_rules=_as_str(data.get("urlrewrite_rules")),
+            block_filter_entry_rules=_as_str(data.get("block_filter_entry_rules")),
+            keep_filter_entry_rules=_as_str(data.get("keep_filter_entry_rules")),
             hide_globally=_as_bool(data.get("hide_globally")),
             no_media_player=_as_bool(data.get("no_media_player")),
             crawler=_as_bool(data.get("crawler")),
@@ -209,6 +217,7 @@ class Entry:
     published_at: datetime
     original_content: str | None = None
     enclosures: list[Enclosure] | None = None
+    share_code: str = ""  # Set while the entry has a public link
 
     @classmethod
     def from_dict(cls, data: dict) -> "Entry":
@@ -249,6 +258,7 @@ class Entry:
             published_at=_parse_datetime(data.get("published_at")),
             original_content=_as_str(original_content) if original_content is not None else None,
             enclosures=enclosures,
+            share_code=_as_str(data.get("share_code")),
         )
 
     @property

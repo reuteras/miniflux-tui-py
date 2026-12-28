@@ -40,11 +40,15 @@ WIDGET_FIELD_MAPPING: dict[str, str] = {
     "crawler": "crawler",
     "ignore-http-cache": "ignore_http_cache",
     "allow-self-signed-certificates": "allow_self_signed_certificates",
+    "disable-http2": "disable_http2",
     # Rules & Filtering
     "scraper-rules": "scraper_rules",
     "rewrite-rules": "rewrite_rules",
     "blocklist-rules": "blocklist_rules",
     "keeplist-rules": "keeplist_rules",
+    "urlrewrite-rules": "urlrewrite_rules",
+    "block-filter-entry-rules": "block_filter_entry_rules",
+    "keep-filter-entry-rules": "keep_filter_entry_rules",
 }
 
 
@@ -72,7 +76,7 @@ class FeedSettingsScreen(Screen):
         Binding("enter", "save_changes", "Save", key_display="Enter"),
         Binding("ctrl+s", "save_changes", "Save", key_display="Ctrl+S"),
         Binding("escape", "cancel_changes", "Cancel"),
-        Binding("x", "open_helper", "Helper"),
+        Binding("f1", "open_helper", "Rule Help"),
         Binding("o", "open_in_browser", "Open in Web"),
     ]
 
@@ -455,8 +459,12 @@ class FeedSettingsScreen(Screen):
                 classes="field-value",
             )
 
-            # Note: Disable HTTP/2 field not available in current Miniflux API version
-            # If you need this feature, please request it in Miniflux repository
+            yield Checkbox(
+                label="Disable HTTP/2",
+                value=self.feed.disable_http2,
+                id="disable-http2",
+                classes="field-value",
+            )
 
     def _compose_rules_and_filtering(self) -> ComposeResult:
         """Compose the Rules section."""
@@ -495,11 +503,26 @@ class FeedSettingsScreen(Screen):
                 classes="field-value",
             )
 
-            # Note: Additional rule types not yet available in Miniflux API
-            # When available in future versions:
-            # - URL Rewrite Rules
-            # - Entry Blocking Rules (multi-line)
-            # - Entry Allow Rules (multi-line)
+            yield Static("URL Rewrite Rules (optional)", classes="field-label")
+            yield Input(
+                value=self.feed.urlrewrite_rules,
+                id="urlrewrite-rules",
+                classes="field-value",
+            )
+
+            yield Static("Entry Blocking Rules (optional, one per line)", classes="field-label")
+            yield TextArea(
+                text=self.feed.block_filter_entry_rules,
+                id="block-filter-entry-rules",
+                classes="field-value",
+            )
+
+            yield Static("Entry Allow Rules (optional, one per line)", classes="field-label")
+            yield TextArea(
+                text=self.feed.keep_filter_entry_rules,
+                id="keep-filter-entry-rules",
+                classes="field-value",
+            )
 
     def _compose_feed_information(self) -> ComposeResult:
         """Compose the Feed Information section."""
@@ -700,10 +723,14 @@ class FeedSettingsScreen(Screen):
             "crawler": ("crawler", False),
             "ignore_http_cache": ("ignore-http-cache", False),
             "allow_self_signed_certificates": ("allow-self-signed-certificates", False),
+            "disable_http2": ("disable-http2", False),
             "scraper_rules": ("scraper-rules", ""),
             "rewrite_rules": ("rewrite-rules", ""),
             "blocklist_rules": ("blocklist-rules", ""),
             "keeplist_rules": ("keeplist-rules", ""),
+            "urlrewrite_rules": ("urlrewrite-rules", ""),
+            "block_filter_entry_rules": ("block-filter-entry-rules", ""),
+            "keep_filter_entry_rules": ("keep-filter-entry-rules", ""),
         }
 
         return {name: self._get_widget_value_for_field(widget_id) or default for name, (widget_id, default) in field_map.items()}
@@ -778,13 +805,16 @@ class FeedSettingsScreen(Screen):
             "rewrite-rules": "rewrite_rules",
             "blocklist-rules": "blocklist_rules",
             "keeplist-rules": "keeplist_rules",
+            "urlrewrite-rules": "url_rewrite_rules",
+            "block-filter-entry-rules": "entry_blocking_rules",
+            "keep-filter-entry-rules": "entry_allow_rules",
         }
 
         # Get currently focused widget
         focused = self.focused
         if focused is None:
             self._show_message(
-                "No field focused. Focus a rule field and press 'x' for help.",
+                "No field focused. Focus a rule field and press F1 for help.",
                 severity="info",
             )
             return
@@ -807,7 +837,7 @@ class FeedSettingsScreen(Screen):
 
         if not rule_type:
             self._show_message(
-                "Focus a rule field to see help. Rule fields: Scraper, Rewrite, Blocklist, Keeplist.",
+                "Focus a rule field to see help. Rule fields are in the Rules section.",
                 severity="info",
             )
             return
@@ -1074,11 +1104,15 @@ class FeedSettingsScreen(Screen):
             "crawler": self.feed.crawler,
             "ignore_http_cache": self.feed.ignore_http_cache,
             "allow_self_signed_certificates": self.feed.allow_self_signed_certificates,
+            "disable_http2": self.feed.disable_http2,
             # Rules & Filtering
             "scraper_rules": self.feed.scraper_rules or "",
             "rewrite_rules": self.feed.rewrite_rules or "",
             "blocklist_rules": self.feed.blocklist_rules or "",
             "keeplist_rules": self.feed.keeplist_rules or "",
+            "urlrewrite_rules": self.feed.urlrewrite_rules,
+            "block_filter_entry_rules": self.feed.block_filter_entry_rules,
+            "keep_filter_entry_rules": self.feed.keep_filter_entry_rules,
         }
 
     def _update_category_selector(self) -> None:
@@ -1145,39 +1179,14 @@ class FeedSettingsScreen(Screen):
             Current value or None if widget not found
         """
         try:
-            # Input widgets (title, URLs, usernames)
-            input_widgets = {
-                "feed-title",
-                "site-url",
-                "feed-url",
-                "auth-username",
-                "auth-password",
-                "user-agent",
-                "proxy-url",
-            }
-            if widget_id in input_widgets:
-                return self.query_one(f"#{widget_id}", Input).value
-
-            # Select widget (category)
-            if widget_id == "category-id":
-                select_widget = self.query_one("#category-id", Select)
-                return str(select_widget.value) if select_widget.value else ""
-
-            # TextArea widgets (description and rules)
-            if widget_id == "feed-description" or widget_id.endswith("-rules"):
-                return self.query_one(f"#{widget_id}", TextArea).text
-
-            # Checkbox widgets (flags)
-            checkbox_widgets = {
-                "hide-globally",
-                "no-media-player",
-                "feed-disabled",
-                "crawler",
-                "ignore-http-cache",
-                "allow-self-signed-certificates",
-            }
-            if widget_id in checkbox_widgets:
-                return self.query_one(f"#{widget_id}", Checkbox).value
+            widget = self.query_one(f"#{widget_id}")
+            if isinstance(widget, Input | Checkbox):
+                return widget.value
+            if isinstance(widget, TextArea):
+                return widget.text
+            if isinstance(widget, Select):
+                # An empty selection is a sentinel object, not a string
+                return widget.value if isinstance(widget.value, str) else ""
 
         except Exception:  # noqa: S110 - Intentional: widget not found is non-critical
             pass

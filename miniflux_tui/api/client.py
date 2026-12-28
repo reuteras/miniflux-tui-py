@@ -8,9 +8,10 @@ from collections.abc import Callable
 from functools import partial
 from types import TracebackType
 from typing import Any, Self, TypeVar
+from urllib.parse import quote
 
 import requests
-from miniflux import BadRequest, UnexpectedRedirect  # type: ignore[import-untyped]
+from miniflux import BadRequest, ResourceNotFound, UnexpectedRedirect  # type: ignore[import-untyped]
 from miniflux import Client as MinifluxClientBase
 
 from miniflux_tui.constants import BACKOFF_FACTOR, MAX_RETRIES
@@ -34,6 +35,12 @@ _NON_RETRYABLE_ERRORS: tuple[type[Exception], ...] = (
 
 _PAGE_SIZE = 100
 
+# Largest page the server allows for the entry ID endpoint
+_ID_PAGE_SIZE = 10_000
+
+# Entries older than the newest known one are fetched one by one up to this many
+_MAX_SINGLE_FETCHES = 10
+
 
 class ServerRedirectError(Exception):
     """The server answered with a redirect, which the client refuses to follow.
@@ -43,6 +50,13 @@ class ServerRedirectError(Exception):
 
     def __init__(self, reason: object) -> None:
         super().__init__(f"Server redirected the request. Set server_url in your config to the final address (often https://): {reason}")
+
+
+class SharingUnavailableError(Exception):
+    """The server does not know the entry, or is too old to share entries through the API."""
+
+    def __init__(self) -> None:
+        super().__init__("Entry not found, or the server is older than Miniflux 2.3.6")
 
 
 def _parse_entries(raw_entries: object) -> list[Entry]:
@@ -245,6 +259,69 @@ class MinifluxClient:
         """
         return await self._get_entries_paged(limit, offset, starred=True)
 
+    async def _get_entry_ids(self, **filters: Any) -> set[int] | None:
+        """Fetch only the IDs of matching entries.
+
+        Returns:
+            The IDs, or ``None`` if the server is older than Miniflux 2.3.2
+        """
+        entry_ids: set[int] = set()
+        offset = 0
+        while True:
+            try:
+                response = await self._call_with_retry(self.client.get_entry_ids, limit=_ID_PAGE_SIZE, offset=offset, **filters)
+            except (BadRequest, ResourceNotFound):
+                # Older servers read "ids" as an (invalid) entry ID
+                return None
+            page = response.get("entry_ids") or []
+            entry_ids.update(page)
+            if len(page) < _ID_PAGE_SIZE:
+                return entry_ids
+            offset += _ID_PAGE_SIZE
+
+    async def _get_missing_entries(self, missing_ids: set[int], known_ids: set[int], **filters: Any) -> list[Entry]:
+        """Fetch the entries in ``missing_ids`` with as little extra data as possible."""
+        after_id = max(known_ids, default=0)
+        older_ids = {entry_id for entry_id in missing_ids if entry_id < after_id}
+        if len(older_ids) > _MAX_SINGLE_FETCHES:
+            after_id = min(older_ids) - 1
+            older_ids = set()
+
+        entries: list[Entry] = []
+        if missing_ids - older_ids:
+            entries = await self._get_entries_paged(None, 0, after_entry_id=after_id, **filters)
+        for entry_id in sorted(older_ids):
+            try:
+                raw_entry = await self._call_with_retry(self.client.get_entry, entry_id)
+            except ResourceNotFound:
+                continue  # Removed since the IDs were listed
+            entries.extend(_parse_entries([raw_entry]))
+        return [entry for entry in entries if entry.id in missing_ids]
+
+    async def sync_entries(self, known_ids: set[int], starred: bool = False) -> tuple[list[Entry], set[int]]:
+        """Compare known entries with the server and fetch only the new ones.
+
+        Servers older than Miniflux 2.3.2 cannot list entry IDs; for those all
+        entries are fetched.
+
+        Args:
+            known_ids: IDs of the entries already loaded
+            starred: Sync starred entries instead of unread ones
+
+        Returns:
+            Tuple of (entries to add, IDs to remove)
+        """
+        filters: dict[str, Any] = {"starred": True} if starred else {"status": ["unread"]}
+        server_ids = await self._get_entry_ids(**filters)
+        if server_ids is None:
+            entries = await self._get_entries_paged(None, 0, **filters)
+            server_ids = {entry.id for entry in entries}
+            return [entry for entry in entries if entry.id not in known_ids], known_ids - server_ids
+
+        missing_ids = server_ids - known_ids
+        added = await self._get_missing_entries(missing_ids, known_ids, **filters) if missing_ids else []
+        return added, known_ids - server_ids
+
     async def get_read_entries(self, limit: int = 100, offset: int = 0) -> list[Entry]:
         """
         Get read feed entries (history) with retry logic.
@@ -305,6 +382,42 @@ class MinifluxClient:
             entry_id: ID of the entry
         """
         await self._call_with_retry(self.client.save_entry, entry_id)
+
+    async def share_entry(self, entry_id: int) -> tuple[str, str]:
+        """Create a public link to an entry, or return the existing one.
+
+        Args:
+            entry_id: ID of the entry
+
+        Returns:
+            Tuple of (share code, public URL)
+
+        Raises:
+            SharingUnavailableError: If the entry or the endpoint does not exist
+        """
+        try:
+            share_code = await self._call_with_retry(self.client.share_entry, entry_id)
+        except ResourceNotFound as e:
+            raise SharingUnavailableError from e
+        return share_code, self.get_share_url(share_code)
+
+    def get_share_url(self, share_code: str) -> str:
+        """Return the public URL for a share code."""
+        return f"{self.base_url}/share/{quote(share_code, safe='')}"
+
+    async def unshare_entry(self, entry_id: int) -> None:
+        """Remove the public link to an entry.
+
+        Args:
+            entry_id: ID of the entry
+
+        Raises:
+            SharingUnavailableError: If the entry or the endpoint does not exist
+        """
+        try:
+            await self._call_with_retry(self.client.unshare_entry, entry_id)
+        except ResourceNotFound as e:
+            raise SharingUnavailableError from e
 
     async def mark_all_as_read(self, entry_ids: list[int]) -> None:
         """

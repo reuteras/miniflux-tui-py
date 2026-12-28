@@ -20,6 +20,7 @@ from textual.widgets import Footer, Header, Markdown, Static
 from miniflux_tui.api.models import Entry
 from miniflux_tui.constants import CONTENT_SEPARATOR
 from miniflux_tui.ui.protocols import EntryReaderAppProtocol
+from miniflux_tui.ui.screens.confirm_dialog import ConfirmDialog
 from miniflux_tui.utils import format_count_suffix, get_star_icon, strip_control_chars
 
 # Tags whose *entire subtree* must be removed (decomposed), not just unwrapped.
@@ -162,6 +163,8 @@ class EntryReaderScreen(Screen):
         Binding("u", "mark_unread", "Mark Unread"),
         Binding("f", "toggle_star", "Toggle Starred"),
         Binding("e", "save_entry", "Save Entry"),
+        Binding("y", "share_entry", "Share Link"),
+        Binding("U", "unshare_entry", "Stop Sharing", show=False),
         Binding("o", "open_browser", "Open in Browser"),
         Binding("v", "open_browser", "Open URL", show=False),
         Binding("d", "fetch_original", "Download Original"),
@@ -693,6 +696,54 @@ class EntryReaderScreen(Screen):
                 self.notify(f"Entry saved: {self.entry.title}")
             except Exception as e:
                 self.notify(f"Failed to save entry: {e}", severity="error")
+
+    def action_share_entry(self) -> None:
+        """Copy the public link to the entry, asking first if that would publish it."""
+        entry = self.entry
+        if entry.share_code:
+            self.run_worker(self._do_share_entry(entry), exclusive=True)
+            return
+
+        def on_confirm() -> None:
+            self.run_worker(self._do_share_entry(entry), exclusive=True)
+
+        self.app.push_screen(
+            ConfirmDialog(
+                title="Share Entry?",
+                message=f"{entry.title}\n\nThis creates a public link. Anyone with the link can read the entry.",
+                confirm_label="Share",
+                on_confirm=on_confirm,
+            )
+        )
+
+    async def _do_share_entry(self, entry: Entry) -> None:
+        """Create the public link and copy it to the clipboard."""
+        app = self._resolve_app()
+        if not (app and app.client):
+            return
+        try:
+            entry.share_code, url = await app.client.share_entry(entry.id)
+        except Exception as e:
+            self.notify(f"Failed to share entry: {e}", severity="error", markup=False)
+            return
+        # Not every terminal supports copying, so the link is always shown as well
+        copy = getattr(app, "copy_to_clipboard", None)
+        if copy:
+            copy(url)
+        self.notify(f"Public link: {url}", timeout=10, markup=False)
+
+    async def action_unshare_entry(self) -> None:
+        """Remove the public link to the entry."""
+        app = self._resolve_app()
+        if not (app and app.client):
+            return
+        try:
+            await app.client.unshare_entry(self.entry.id)
+        except Exception as e:
+            self.notify(f"Failed to stop sharing: {e}", severity="error", markup=False)
+            return
+        self.entry.share_code = ""
+        self.notify("Entry is no longer shared")
 
     @staticmethod
     def _is_safe_external_url(url: str) -> bool:

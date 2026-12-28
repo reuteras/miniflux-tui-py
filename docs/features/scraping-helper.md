@@ -165,7 +165,7 @@ All actively maintained, security-focused libraries.
 - [PR #405](https://github.com/reuteras/miniflux-tui-py/pull/405) - Core modules
 - [PR #406](https://github.com/reuteras/miniflux-tui-py/pull/406) - Integration
 - [Issue #391](https://github.com/reuteras/miniflux-tui-py/issues/391) - Original request
-- [Miniflux Scraping Rules](https://miniflux.app/docs/rules.html)
+- [Miniflux Scraping Rules](https://github.com/miniflux/v2/blob/main/docs/rules.md)
 
 ---
 
