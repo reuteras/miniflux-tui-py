@@ -11,7 +11,7 @@ from textual.containers import Container, VerticalScroll
 from textual.screen import Screen
 from textual.widgets import Footer, Header, Static
 
-from miniflux_tui.docs_fetcher import DocsFetcher
+from miniflux_tui.docs_fetcher import DOCS_URL, DocsFetcher
 from miniflux_tui.utils import consolidate_blank_lines
 
 if TYPE_CHECKING:
@@ -175,6 +175,10 @@ class RulesHelperScreen(Screen):
                 # Fetch directly if no cache
                 self.content = await self.fetcher.fetch_snippet(self.rule_type)
 
+            if not self.content:
+                self._show_error(f"✗ Could not load the documentation. Read it at {DOCS_URL}")
+                return
+
             # Consolidate excessive blank lines for cleaner display
             self.content = consolidate_blank_lines(self.content, max_consecutive=1)
 
@@ -183,7 +187,7 @@ class RulesHelperScreen(Screen):
             help_text.update(self.content)
 
         except ValueError as e:
-            self._show_error(f"✗ Invalid rule type: {e}")
+            self._show_error(f"✗ {e}")
         except TimeoutError:
             self._show_error("✗ Request timeout while fetching documentation")
         except ConnectionError:
@@ -202,6 +206,9 @@ class RulesHelperScreen(Screen):
             "rewrite_rules": "Rewrite Rules",
             "blocklist_rules": "Blocklist Rules",
             "keeplist_rules": "Keeplist Rules",
+            "url_rewrite_rules": "URL Rewrite Rules",
+            "entry_blocking_rules": "Entry Blocking Rules",
+            "entry_allow_rules": "Entry Allow Rules",
         }
         return titles.get(self.rule_type, self.rule_type)
 

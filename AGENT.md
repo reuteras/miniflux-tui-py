@@ -149,7 +149,6 @@ Apply this principle to every layer of HTML sanitization:
 
 - `miniflux_tui/scraping/analyzer.py` — `_sanitize_html()` uses `ALLOWED_TAGS`, `ALLOWED_ATTRS`, `_ALLOWED_SCHEMES`
 - `miniflux_tui/ui/screens/entry_reader.py` — `_sanitize_feed_html()` uses `_FEED_ALLOWED_TAGS`, `_FEED_ALLOWED_ATTRS`, `_FEED_ALLOWED_SCHEMES`
-- `miniflux_tui/docs_fetcher.py` — `_sanitize_html()` uses `_DOCS_ALLOWED_TAGS`, `_DOCS_ALLOWED_ATTRS`, `_DOCS_ALLOWED_SCHEMES`
 
 **When adding a new sanitizer:** define an allowlist of permitted tags, per-tag permitted attributes, and permitted URL schemes. Do not add a blocklist of dangerous tags or schemes; the allowlist already rejects everything not explicitly permitted.
 

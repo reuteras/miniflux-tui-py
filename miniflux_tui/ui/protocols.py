@@ -31,6 +31,14 @@ class EntryApiClientProtocol(Protocol):
         """Save the entry as a bookmark."""
         raise NotImplementedError
 
+    async def share_entry(self, entry_id: int) -> tuple[str, str]:
+        """Create a public link; returns the share code and URL."""
+        raise NotImplementedError
+
+    async def unshare_entry(self, entry_id: int) -> None:
+        """Remove the public link to the entry."""
+        raise NotImplementedError
+
     async def fetch_original_content(self, entry_id: int) -> str:
         """Fetch the original HTML content for the entry."""
         raise NotImplementedError

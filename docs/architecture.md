@@ -447,11 +447,34 @@ This handles:
 | ui/screens/entry_reader.py | 163   | 56%      | Entry detail    |
 | ui/screens/help.py         | 49    | 100%     | Help screen     |
 
-## Future Improvements
+## Plans
 
-1. **Better grouping performance**: Virtual scrolling for large lists
-2. **Caching layer**: Cache entries locally to reduce API calls
-3. **Search functionality**: Full-text search across entries
-4. **Custom themes**: User-defined color schemes
-5. **Plugin system**: Allow extensions for custom feeds
-6. **Offline mode**: Work with cached entries when offline
+Ideas that are not started, in rough priority order. Open an issue before working on one.
+
+### Ready to build
+
+The Miniflux API and Python client already support these:
+
+1. **Server-side search**: search all entries, not only the loaded ones, with category, feed and date filters
+2. **Category visibility and counts**: hide a category from the global list and show its feed and unread counts
+3. **Keep fetched content**: optionally store downloaded original content on the server (`update_content`)
+4. **More feed options**: ignore entry updates and fetch through the server's proxy
+
+### Needs design
+
+1. **Export entries**: save an entry as Markdown or another format
+2. **Custom keybindings**: let users change keys in the config file
+3. **Local cache and offline mode**: read cached entries without a connection
+4. **Large lists**: virtual scrolling for thousands of entries
+
+### Server version support
+
+Features that need a newer server must fall back or explain why they are unavailable:
+
+| Feature                          | Miniflux version | On older servers               |
+|----------------------------------|------------------|--------------------------------|
+| Sync by entry IDs                | 2.3.2            | Fetches all entries            |
+| Set starred state                | 2.3.2            | Sends one toggle without retry |
+| Share entries                    | 2.3.6            | Shows an error                 |
+| Entry blocking and allow rules   | 2.2.10           | Ignored by the server          |
+| Disable HTTP/2                   | 2.1.1            | Ignored by the server          |

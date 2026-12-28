@@ -44,7 +44,8 @@ class DocsCache:
 
         # Fetch from web and cache
         snippet = await self._fetch_from_web(rule_type)
-        self.cache[rule_type] = snippet
+        if snippet:  # An empty snippet means the fetch failed; try again next time
+            self.cache[rule_type] = snippet
         return snippet
 
     async def _fetch_from_web(self, rule_type: str) -> str:

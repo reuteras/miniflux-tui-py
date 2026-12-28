@@ -116,6 +116,8 @@ class HelpScreen(Screen):
             yield Static("  u               Mark as unread")
             yield Static("  f               Toggle star/bookmark")
             yield Static("  e               Save entry to third-party service")
+            yield Static("  y               Share: copy a public link to the entry")
+            yield Static("  U               Stop sharing the entry")
             yield Static("  o or v          Open in browser")
             yield Static("  d               Download/fetch original content")
             yield Static("  Tab/Shift+Tab   Navigate links in content")

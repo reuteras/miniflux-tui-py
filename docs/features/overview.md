@@ -19,6 +19,7 @@ This page provides a comprehensive overview of all features available in miniflu
 - Star/unstar entries to bookmark for later (`*`)
 - Automatically mark entries as read when navigating away
 - Save entries to third-party services like Pocket or Instapaper (`e`)
+- Share entries through a public link (`y` in the reader, Miniflux 2.3.6 or newer)
 
 **Content Display**
 
@@ -122,6 +123,7 @@ Access comprehensive feed configuration with `X` key.
 - Custom User-Agent headers
 - Proxy configuration
 - HTTPS certificate verification
+- Disable HTTP/2
 
 **Content Processing**
 
@@ -130,6 +132,7 @@ Access comprehensive feed configuration with `X` key.
 - **URL Rewrite Rules** - Transform URLs in articles
 - **Blocking Rules** - Exclude articles by pattern (blacklist)
 - **Keep Rules** - Keep only matching articles (whitelist)
+- **Entry Blocking and Allow Rules** - Filter by title, URL, content, author, tag or date
 
 **Feed Information**
 

@@ -57,6 +57,17 @@ When you read an entry, it's automatically marked as read when you navigate away
 |-----|--------------------------------------------------------------|
 | `e` | Save entry to a third-party service (configured in Miniflux) |
 
+### Share Entries
+
+Available in the entry reader. Requires Miniflux 2.3.6 or newer.
+
+| Key       | Action                                                                 |
+|-----------|------------------------------------------------------------------------|
+| `y`       | Create a public link and copy it (asks first if not already shared)    |
+| `Shift+U` | Stop sharing, so the public link no longer works                       |
+
+Anyone with the link can read the entry. Copying needs a terminal that supports OSC 52; the link is always shown too.
+
 ## Viewing Modes
 
 ### Sort Mode
@@ -139,6 +150,7 @@ The Feed Settings screen is organized into several sections:
 - **Override Default User Agent** - Custom User-Agent header to use for requests (optional)
 - **Proxy URL** - Proxy server for feed requests (optional)
 - **HTTPS Settings** - Allow self-signed or invalid certificates
+- **Disable HTTP/2** - Use HTTP/1.1 for sites that block or break on HTTP/2 (Miniflux 2.1.1 or newer)
 
 #### Rules & Filtering
 
@@ -149,8 +161,10 @@ Configure how Miniflux processes feed content:
 - **URL Rewrite Rules** - Rewrite URLs in articles
 - **Blocking Rules** - Exclude articles matching patterns
 - **Keep Rules** - Keep articles matching patterns (whitelist mode)
+- **Entry Blocking Rules** - Ignore entries matching any rule, one `Field=Regex` per line (Miniflux 2.2.10 or newer)
+- **Entry Allow Rules** - Keep only entries matching any rule, same format (Miniflux 2.2.10 or newer)
 
-For detailed documentation on rule syntax, focus on any rule field and press `x` to open the helper screen.
+For detailed documentation on rule syntax, focus on any rule field and press `F1` to open the helper screen.
 
 #### Feed Information
 

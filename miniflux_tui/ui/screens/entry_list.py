@@ -1965,20 +1965,6 @@ class EntryListScreen(Screen):
         )
         self.entry_item_map[entry.id] = list_item
 
-    async def _fetch_entries_for_sync(self) -> list[Entry] | None:
-        """Fetch entries from server based on current view.
-
-        Returns:
-            List of entries or None if error occurred
-        """
-        try:
-            if self.app.current_view == "starred":
-                return await self.app.client.get_starred_entries()
-            return await self.app.client.get_unread_entries()
-        except Exception as e:
-            self.notify(f"Error fetching entries: {e}", severity="error")
-            return None
-
     async def _enrich_entries_with_categories(self, entries: list[Entry]) -> None:
         """Enrich entries with category information using cached feed mapping (fast).
 
@@ -2052,25 +2038,17 @@ class EntryListScreen(Screen):
         # Get current entry IDs before sync
         current_ids = {entry.id for entry in self.entries}
 
-        # Fetch fresh data from server
-        new_entries = await self._fetch_entries_for_sync()
-        if new_entries is None:
-            return (0, 0, 0, set())
-
-        # Enrich with category data
-        await self._enrich_entries_with_categories(new_entries)
-
-        # Calculate changes
-        new_ids = {entry.id for entry in new_entries}
-        added_ids = new_ids - current_ids
-        removed_ids = current_ids - new_ids
+        # Errors propagate to _do_sync_entries, which reconnects or reports them
+        added_entries, removed_ids = await self.app.client.sync_entries(current_ids, starred=self.app.current_view == "starred")
+        await self._enrich_entries_with_categories(added_entries)
+        new_entry_map = {entry.id: entry for entry in added_entries}
+        added_ids = set(new_entry_map)
 
         # If no changes, return early
         if not added_ids and not removed_ids:
             return (0, 0, 0, set())
 
         # Apply changes to UI
-        new_entry_map = {entry.id: entry for entry in new_entries}
         self._apply_entry_changes(added_ids, removed_ids, new_entry_map)
 
         return (len(added_ids), len(removed_ids), 0, added_ids)
