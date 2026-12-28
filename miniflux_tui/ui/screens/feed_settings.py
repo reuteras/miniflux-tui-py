@@ -39,6 +39,8 @@ WIDGET_FIELD_MAPPING: dict[str, str] = {
     "proxy-url": "proxy_url",
     "crawler": "crawler",
     "ignore-http-cache": "ignore_http_cache",
+    "ignore-entry-updates": "ignore_entry_updates",
+    "fetch-via-proxy": "fetch_via_proxy",
     "allow-self-signed-certificates": "allow_self_signed_certificates",
     "disable-http2": "disable_http2",
     # Rules & Filtering
@@ -435,11 +437,25 @@ class FeedSettingsScreen(Screen):
                 classes="field-value",
             )
 
+            yield Checkbox(
+                label="Use the proxy configured on the server",
+                value=self.feed.fetch_via_proxy,
+                id="fetch-via-proxy",
+                classes="field-value",
+            )
+
             # Fetch original content
             yield Checkbox(
                 label="Fetch original content",
                 value=self.feed.crawler,
                 id="crawler",
+                classes="field-value",
+            )
+
+            yield Checkbox(
+                label="Ignore entry updates",
+                value=self.feed.ignore_entry_updates,
+                id="ignore-entry-updates",
                 classes="field-value",
             )
 
@@ -722,6 +738,8 @@ class FeedSettingsScreen(Screen):
             "proxy_url": ("proxy-url", ""),
             "crawler": ("crawler", False),
             "ignore_http_cache": ("ignore-http-cache", False),
+            "ignore_entry_updates": ("ignore-entry-updates", False),
+            "fetch_via_proxy": ("fetch-via-proxy", False),
             "allow_self_signed_certificates": ("allow-self-signed-certificates", False),
             "disable_http2": ("disable-http2", False),
             "scraper_rules": ("scraper-rules", ""),
@@ -1103,6 +1121,8 @@ class FeedSettingsScreen(Screen):
             "proxy_url": self.feed.proxy_url or "",
             "crawler": self.feed.crawler,
             "ignore_http_cache": self.feed.ignore_http_cache,
+            "ignore_entry_updates": self.feed.ignore_entry_updates,
+            "fetch_via_proxy": self.feed.fetch_via_proxy,
             "allow_self_signed_certificates": self.feed.allow_self_signed_certificates,
             "disable_http2": self.feed.disable_http2,
             # Rules & Filtering

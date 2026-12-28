@@ -49,7 +49,7 @@ When you read an entry, it's automatically marked as read when you navigate away
 
 | Key | Action                                  |
 |-----|-----------------------------------------|
-| `*` | Toggle star status of the current entry |
+| `f` | Toggle star status of the current entry |
 
 ### Save Entries
 
@@ -165,6 +165,8 @@ The Feed Settings screen is organized into several sections:
 - **Feed Password** - HTTP authentication password for feed server (optional)
 - **Override Default User Agent** - Custom User-Agent header to use for requests (optional)
 - **Proxy URL** - Proxy server for feed requests (optional)
+- **Use the proxy configured on the server** - Use the proxy set by the administrator of your Miniflux server. A proxy URL above takes precedence
+- **Ignore entry updates** - Keep stored entries as they are when the feed changes them (Miniflux 2.2.18 or newer)
 - **HTTPS Settings** - Allow self-signed or invalid certificates
 - **Disable HTTP/2** - Use HTTP/1.1 for sites that block or break on HTTP/2 (Miniflux 2.1.1 or newer)
 
@@ -448,14 +450,21 @@ In the entry reader, you can also:
 | Key       | Action                             |
 |-----------|------------------------------------|
 | `u`       | Mark the entry as unread           |
-| `*`       | Toggle star status                 |
+| `f`       | Toggle star status                 |
 | `e`       | Save the entry                     |
 | `o`       | Open in your default browser       |
-| `f`       | Fetch the original article content |
+| `d`       | Fetch the original article content |
+| `Shift+D` | Fetch it and save it on the server |
 | `x`       | Open scraping rule helper for feed |
 | `i`       | Show system status                 |
 | `Shift+S` | Show TUI settings                  |
 | `?`       | Show keyboard help                 |
+
+### Saving Original Articles
+
+`d` only shows the original article in the app. `Shift+D` also stores it on the server, so all your clients show it and search finds its text. It replaces the content that came from the feed, so the app asks first. This needs Miniflux 2.2.8 or newer.
+
+Miniflux can replace a saved article with the feed's version when it refreshes the feed. To prevent this, turn on "Ignore entry updates" in the feed settings (`X`). Feeds with "Fetch original content" turned on are not affected.
 
 ## Tips and Tricks
 
@@ -470,7 +479,7 @@ In the entry reader, you can also:
 1. **Filter by status** - Use `u` for unread or `t` for starred entries
 2. **Search efficiently** - Use `/` to filter loaded entries and `Shift+F` to search everything
 3. **Refresh and sync** - Use `r` or `Shift+R` to refresh feeds on server, then `,` to sync
-4. **Star for later** - Use `*` to bookmark entries for review later
+4. **Star for later** - Use `f` to bookmark entries for review later
 5. **Review history** - Use `Shift+H` to check recently read entries
 
 ### Navigation Shortcuts
@@ -490,7 +499,7 @@ Press `?` in the application at any time to see this same reference in a help sc
 | ↑/↓ or k/j | Navigate entries                                 |
 | Enter      | Open entry                                       |
 | m          | Toggle read/unread                               |
-| *          | Toggle star                                      |
+| f          | Toggle star                                      |
 | e          | Save entry to third-party service                |
 | s          | Cycle sort mode (date/feed/status)               |
 | g          | Toggle grouping by feed                          |
@@ -525,10 +534,11 @@ Press `?` in the application at any time to see this same reference in a help sc
 | J               | Next entry                         |
 | K               | Previous entry                     |
 | u               | Mark as unread                     |
-| *               | Toggle star                        |
+| f               | Toggle star                        |
 | e               | Save entry to third-party service  |
 | o               | Open in browser                    |
-| f               | Fetch original content             |
+| d               | Fetch original content             |
+| Shift+D         | Fetch it and save it on the server |
 | X               | Open feed settings                 |
 | x               | Open scraping rule helper          |
 | b or Esc        | Back to list                       |
@@ -544,7 +554,7 @@ Press `?` in the application at any time to see this same reference in a help sc
 2. Press `u` to see only unread entries
 3. Use `j/k` to navigate, `Enter` to read
 4. Use `m` to mark entries as read as you go
-5. Use `*` to star important articles for later reading
+5. Use `f` to star important articles for later reading
 
 ### Organizing Feeds
 

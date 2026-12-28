@@ -232,7 +232,7 @@ To create a token:
 | ↑/↓ or k/j | Navigate entries                                 |
 | Enter      | Open entry                                       |
 | m          | Toggle read/unread                               |
-| *          | Toggle star                                      |
+| f          | Toggle star                                      |
 | e          | Save entry to third-party service                |
 | s          | Cycle sort mode (date/feed/status)               |
 | g          | Toggle grouping by feed                          |
@@ -267,10 +267,11 @@ To create a token:
 | J               | Next entry                        |
 | K               | Previous entry                    |
 | u               | Mark as unread                    |
-| *               | Toggle star                       |
+| f               | Toggle star                       |
 | e               | Save entry to third-party service |
 | o               | Open in browser                   |
-| f               | Fetch original content            |
+| d               | Fetch original content            |
+| Shift+D         | Fetch it and save it on the server |
 | X               | Open feed settings                |
 | x               | Open scraping rule helper         |
 | b or Esc        | Back to list                      |

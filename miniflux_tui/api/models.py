@@ -167,6 +167,7 @@ class Feed:
     crawler: bool = False
     ignore_http_cache: bool = False
     fetch_via_proxy: bool = False
+    ignore_entry_updates: bool = False
 
     @classmethod
     def from_dict(cls, data: dict) -> "Feed":
@@ -201,6 +202,7 @@ class Feed:
             crawler=_as_bool(data.get("crawler")),
             ignore_http_cache=_as_bool(data.get("ignore_http_cache")),
             fetch_via_proxy=_as_bool(data.get("fetch_via_proxy")),
+            ignore_entry_updates=_as_bool(data.get("ignore_entry_updates")),
         )
 
     @property

@@ -26,7 +26,7 @@ quickly between screens.
 - `u` filters to unread items, while `t` shows only starred entries.
 - `Enter` opens the reader and `J` / `K` step through entries using the current
   sort order.
-- Use `m` to toggle the read state and `*` to star or un-star an entry without
+- Use `m` to toggle the read state and `f` to star or un-star an entry without
   leaving the list.
 
 ## Searching
@@ -40,10 +40,10 @@ quickly between screens.
 
 Inside the entry reader, the following shortcuts mirror the list view:
 
-- `m` toggles read/unread, `*` toggles starred.
-- `s` saves the entry using your configured third-party service.
+- `m` toggles read/unread, `f` toggles starred.
+- `e` saves the entry using your configured third-party service.
 - `o` opens the entry in your default browser.
-- `f` fetches the original content from Miniflux if it’s available.
+- `d` fetches the original article, and `Shift+D` also saves it on the server.
 - `Esc` returns to the list without losing your place.
 
 For the full reference, press `?` in the application to open the in-app help
