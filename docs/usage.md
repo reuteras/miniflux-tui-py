@@ -265,16 +265,18 @@ To delete a feed:
 
 ### Accessing Category Management
 
-Press `Shift+M` to open the category management screen where you can:
+Press `g` and then `Shift+C` to open the category management screen where you can:
 
-- View all categories
+- View all categories with their unread and feed counts
+- Open the unread entries of a category
+- Hide categories from the unread list
 - Create new categories
 - Edit category names
 - Delete categories
 
 ### Group by Category
 
-Press `c` to toggle grouping by category. When enabled:
+Press `Shift+C` to toggle grouping by category. When enabled:
 
 - Entries are grouped under their category name
 - Press `l` (or `→`) to expand a category and see its entries
@@ -288,19 +290,31 @@ In the category management screen:
 |-----------|--------------------------------------------------|
 | `j` / `↓` | Move cursor down                                 |
 | `k` / `↑` | Move cursor up                                   |
+| `Enter`   | Open the unread entries of the category          |
+| `v`       | Hide the category or show it again               |
 | `n`       | Create new category                              |
 | `e`       | Edit the selected category name                  |
 | `d`       | Delete the selected category (with confirmation) |
 | `Esc`     | Return to entry list                             |
 
+### Hidden Categories
+
+Press `v` on a category to keep its entries out of the unread list, for example for feeds you only read now and then. Press `,` in the entry list afterwards to update it.
+
+- The unread list leaves out hidden categories and feeds, like the Miniflux web interface. Feeds have their own setting: "Hide entries in global unread list".
+- Hidden entries stay unread. Open them with `Enter` on the category, or find them with `Shift+F`.
+- Starred entries, history and search always include them.
+
+Changing the visibility needs Miniflux 2.2.8 or newer. Versions before 2.2.0 always show hidden entries in the app.
+
 ### Organizing Feeds with Categories
 
 You can organize your feeds into categories via the Miniflux web interface or API. Then:
 
-1. Press `Shift+M` to open category management
+1. Press `g` and then `Shift+C` to open category management
 2. Create categories as needed by pressing `n`
 3. Assign feeds to categories through Miniflux
-4. Press `c` to group entries by category in the entry list
+4. Press `Shift+C` to group entries by category in the entry list
 
 ### Category Information
 
@@ -480,7 +494,7 @@ Press `?` in the application at any time to see this same reference in a help sc
 | e          | Save entry to third-party service                |
 | s          | Cycle sort mode (date/feed/status)               |
 | g          | Toggle grouping by feed                          |
-| c          | Toggle grouping by category                      |
+| Shift+C    | Toggle grouping by category                      |
 | Shift+G    | Expand all feeds/categories (when grouped)       |
 | Shift+Z    | Collapse all feeds/categories (when grouped)     |
 | h or ←     | Collapse individual feed/category (when grouped) |
@@ -493,7 +507,7 @@ Press `?` in the application at any time to see this same reference in a help sc
 | t          | Show starred entries only                        |
 | /          | Filter the loaded entries                        |
 | Shift+F    | Search all entries on the server                 |
-| Shift+M    | Manage categories                                |
+| g Shift+C  | Manage categories                                |
 | Shift+H    | Toggle reading history view                      |
 | x          | Open scraping rule helper                        |
 | Shift+T    | Toggle theme (dark/light)                        |

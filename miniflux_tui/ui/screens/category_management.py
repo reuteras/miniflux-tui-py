@@ -2,7 +2,7 @@
 """Category management screen for viewing and managing categories."""
 
 # pylint: disable=no-value-for-parameter
-from typing import TYPE_CHECKING, Any, ClassVar
+from typing import Any, ClassVar
 
 from textual.app import ComposeResult
 from textual.binding import Binding
@@ -11,51 +11,49 @@ from textual.content import Content
 from textual.screen import Screen
 from textual.widgets import Footer, Header, Label, ListItem, ListView
 
-from miniflux_tui.api.models import Category
+from miniflux_tui.api.models import Category, EntrySearch
 from miniflux_tui.security import sanitize_error_message
 from miniflux_tui.ui.screens.confirm_dialog import ConfirmDialog
 from miniflux_tui.ui.screens.input_dialog import InputDialog
 from miniflux_tui.utils import api_call, strip_control_chars
 
-if TYPE_CHECKING:
-    from miniflux_tui.api.models import Entry
-
 
 class CategoryListItem(ListItem):
-    """Custom list item for displaying a category with entry counts.
+    """List item showing a category with its counts and visibility."""
 
-    Attributes:
-        category: The Category object to display
-        unread_count: Number of unread entries in this category
-        read_count: Number of read entries in this category
-    """
-
-    def __init__(self, category: Category, unread_count: int = 0, read_count: int = 0):
-        """Initialize category list item with counts.
+    def __init__(self, category: Category) -> None:
+        """Initialize the item.
 
         Args:
-            category: Category object to display
-            unread_count: Number of unread entries in this category
-            read_count: Number of read entries in this category
+            category: Category to display
         """
         self.category = category
-        self.unread_count = unread_count
-        self.read_count = read_count
+        super().__init__(Label(self._format(category)))
 
-        # Format: 📁 Category Name (3 unread / 10 total)
-        total = unread_count + read_count
-        title = strip_control_chars(category.title)
-        label_text = f"📁 {title} ({unread_count} unread / {total} total)" if total > 0 else f"📁 {title}"
-
+    @staticmethod
+    def _format(category: Category) -> Content:
+        """Format as: 📁 Name (3 unread, 2 feeds) - hidden."""
+        text = f"📁 {strip_control_chars(category.title)}"
+        if category.total_unread is not None and category.feed_count is not None:
+            feeds = "feed" if category.feed_count == 1 else "feeds"
+            text += f" ({category.total_unread} unread, {category.feed_count} {feeds})"
+        if category.hide_globally:
+            text += " - hidden"
         # Plain Content: the category title is user data and must not be parsed as markup
-        super().__init__(Label(Content(label_text)))
+        return Content(text)
+
+    def refresh_label(self) -> None:
+        """Show changes made to the category."""
+        self.query_one(Label).update(self._format(self.category))
 
 
 class CategoryManagementScreen(Screen):
     """Screen for managing categories (create, edit, delete, view).
 
     Features:
-    - List all categories
+    - List all categories with their unread and feed counts
+    - Open the unread entries of a category
+    - Hide categories from the unread list
     - Create new categories
     - Edit category names
     - Delete categories with confirmation
@@ -66,6 +64,8 @@ class CategoryManagementScreen(Screen):
         Binding("k", "cursor_up", "Up", show=False),
         Binding("down", "cursor_down", "Down", show=False),
         Binding("up", "cursor_up", "Up", show=False),
+        Binding("enter", "open_category", "Open Unread"),
+        Binding("v", "toggle_hidden", "Hide/Show"),
         Binding("n", "create_category", "New Category"),
         Binding("e", "edit_category", "Edit"),
         Binding("d", "delete_category", "Delete"),
@@ -100,16 +100,15 @@ class CategoryManagementScreen(Screen):
     }
     """
 
-    def __init__(self, categories: list[Category] | None = None, entries: list["Entry"] | None = None, **kwargs: Any) -> None:
+    def __init__(self, categories: list[Category] | None = None, **kwargs: Any) -> None:
         """Initialize category management screen.
 
         Args:
-            categories: List of categories to display
-            entries: List of all entries to calculate counts from
+            categories: List of categories to display. It is changed in place,
+                so that the rest of the app sees the changes
         """
         super().__init__(**kwargs)
-        self.categories = categories or []
-        self.entries = entries or []
+        self.categories = categories if categories is not None else []
         self.list_view: ListView | None = None
 
     def compose(self) -> ComposeResult:
@@ -126,17 +125,13 @@ class CategoryManagementScreen(Screen):
         self._populate_list()
 
     def _populate_list(self) -> None:
-        """Populate the list view with category items, including entry counts."""
+        """Populate the list view with category items."""
         if self.list_view is None:
             return
 
         self.list_view.clear()
         for category in self.categories:
-            # Calculate entry counts for this category
-            unread_count = sum(1 for entry in self.entries if entry.feed.category_id == category.id and entry.is_unread)
-            read_count = sum(1 for entry in self.entries if entry.feed.category_id == category.id and not entry.is_unread)
-
-            self.list_view.append(CategoryListItem(category, unread_count, read_count))
+            self.list_view.append(CategoryListItem(category))
 
         # Focus the list view
         if self.list_view.children:
@@ -160,6 +155,45 @@ class CategoryManagementScreen(Screen):
             pass
 
         return None
+
+    def _refresh_item(self, category: Category) -> None:
+        """Update one category in the list, keeping the cursor where it is."""
+        for item in self.query(CategoryListItem):
+            if item.category is category:
+                item.refresh_label()
+
+    def on_list_view_selected(self, _event: ListView.Selected) -> None:
+        """Open the category when the list handles Enter or a click."""
+        self.action_open_category()
+
+    def action_open_category(self) -> None:
+        """Show the unread entries of the selected category, also if it is hidden."""
+        selected = self._get_selected_category()
+        if selected is None:
+            self.app.notify("No category selected", severity="warning")
+            return
+        push_search_screen = getattr(self.app, "push_search_screen", None)
+        if push_search_screen:
+            push_search_screen(EntrySearch(category_id=selected.id, status="unread"))
+
+    def action_toggle_hidden(self) -> None:
+        """Hide the selected category from the unread list, or show it again."""
+        selected = self._get_selected_category()
+        if selected is None:
+            self.app.notify("No category selected", severity="warning")
+            return
+        self.run_worker(self._do_set_hidden(selected, not selected.hide_globally), exclusive=True)
+
+    async def _do_set_hidden(self, category: Category, hidden: bool) -> None:
+        """Change the visibility of a category via API."""
+        with api_call(self, "changing category visibility") as client:
+            if client is None:
+                return
+            await client.set_category_hidden(category.id, hidden)
+            category.hide_globally = hidden
+            self._refresh_item(category)
+            state = "hidden from" if hidden else "shown in"
+            self.app.notify(f"{category.title} is now {state} the unread list. Press , in the list to update it.")
 
     async def action_create_category(self) -> None:
         """Show dialog to create a new category."""
@@ -234,12 +268,10 @@ class CategoryManagementScreen(Screen):
 
             try:
                 updated_category = await client.update_category(category_id, new_title)
-                # Update in our list
-                for i, cat in enumerate(self.categories):
-                    if cat.id == category_id:
-                        self.categories[i] = updated_category
-                        break
-                self._populate_list()
+                for category in self.categories:
+                    if category.id == category_id:
+                        category.title = updated_category.title
+                        self._refresh_item(category)
                 self.app.notify(f"Updated category to: {new_title}")
             except Exception as e:
                 error_msg = sanitize_error_message(e, "updating category")
@@ -284,7 +316,7 @@ class CategoryManagementScreen(Screen):
 
             try:
                 await client.delete_category(category_id)
-                self.categories = [c for c in self.categories if c.id != category_id]
+                self.categories[:] = [c for c in self.categories if c.id != category_id]
                 self._populate_list()
                 self.app.notify(f"Deleted category: {category_title}")
             except Exception as e:

@@ -87,7 +87,9 @@ Screen for managing categories (create, edit, delete, view).
 
 ### Category Management Features
 
-- **Category listing**: Shows all available categories
+- **Category listing**: Shows all categories with unread and feed counts
+- **Open a category**: Lists its unread entries
+- **Hide categories**: Keeps their entries out of the unread list
 - **Create categories**: Add new categories with custom names
 - **Edit categories**: Modify existing category names
 - **Delete categories**: Remove categories, including their feeds and entries
@@ -99,6 +101,8 @@ Screen for managing categories (create, edit, delete, view).
 |--------------------------|---------|--------------------------|
 | `action_cursor_down`     | `j`     | Move cursor down         |
 | `action_cursor_up`       | `k`     | Move cursor up           |
+| `action_open_category`   | `Enter` | Open unread entries      |
+| `action_toggle_hidden`   | `v`     | Hide or show category    |
 | `action_create_category` | `n`     | Create new category      |
 | `action_edit_category`   | `e`     | Edit selected category   |
 | `action_delete_category` | `d`     | Delete selected category |

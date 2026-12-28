@@ -74,7 +74,7 @@ class TestListItems:
     async def test_category_list_item_with_hostile_title_renders_plain(self) -> None:
         app = _Host()
         async with app.run_test() as pilot:
-            item = CategoryListItem(Category(id=1, title=HOSTILE), unread_count=1, read_count=2)
+            item = CategoryListItem(Category(id=1, title=HOSTILE, feed_count=1, total_unread=2))
             await app.mount(item)
             await pilot.pause()
             assert HOSTILE in _render_plain(item.query_one(Static))

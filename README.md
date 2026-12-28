@@ -50,7 +50,7 @@ This project has reached production stability with:
 - 📁 **Group by feed** or category with expand/collapse
 - 🔍 **Filter by status** - unread only or starred only
 - 🔎 **Search** all entries on the server, or filter the loaded ones by title or content
-- 🏷️ **Category management** - organize feeds into categories
+- 🏷️ **Category management** - organize feeds into categories, see their unread counts and hide them from the unread list
 
 ### Feed Management
 
@@ -236,7 +236,7 @@ To create a token:
 | e          | Save entry to third-party service                |
 | s          | Cycle sort mode (date/feed/status)               |
 | g          | Toggle grouping by feed                          |
-| c          | Toggle grouping by category                      |
+| Shift+C    | Toggle grouping by category                      |
 | Shift+G    | Expand all feeds/categories (when grouped)       |
 | Shift+Z    | Collapse all feeds/categories (when grouped)     |
 | h or ←     | Collapse individual feed/category (when grouped) |
@@ -249,7 +249,7 @@ To create a token:
 | t          | Show starred entries only                        |
 | /          | Filter the loaded entries                        |
 | Shift+F    | Search all entries on the server                 |
-| Shift+M    | Manage categories                                |
+| g Shift+C  | Manage categories                                |
 | Shift+H    | Toggle reading history view                      |
 | x          | Open scraping rule helper                        |
 | Shift+T    | Toggle theme (dark/light)                        |

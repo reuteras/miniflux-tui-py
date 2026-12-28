@@ -33,9 +33,11 @@ def _entry(entry_id: int, **extra: object) -> dict:
 class FakeServer:
     """Answers the entry endpoints the way Miniflux does."""
 
-    def __init__(self, unread: set[int], supports_ids: bool = True) -> None:
+    def __init__(self, unread: set[int], supports_ids: bool = True, hidden: frozenset[int] = frozenset(), ids_hide: bool = True) -> None:
         self.unread = unread
         self.supports_ids = supports_ids
+        self.hidden = hidden
+        self.ids_hide = ids_hide  # Miniflux 2.3.6 and newer
         self.sent: list[int] = []  # IDs of entries whose content was transferred
 
     def request(self, _method: str, url: str, params: dict | None = None, **_kwargs: object) -> requests.Response:
@@ -45,12 +47,15 @@ class FakeServer:
         if path == "/entries/ids":
             if not self.supports_ids:
                 return _response(400, {"error_message": "invalid entry ID"})
-            ids = sorted(self.unread, reverse=True)
+            hide = self.ids_hide and params.get("globally_visible") == "true"
+            ids = sorted(self.unread - self.hidden if hide else self.unread, reverse=True)
             return _response(200, {"total": len(ids), "entry_ids": ids[offset : offset + limit]})
         if path == "/entries":
-            ids = sorted((i for i in self.unread if i > params.get("after_entry_id", 0)), reverse=True)
+            shown = self.unread - self.hidden if params.get("globally_visible") == "true" else self.unread
+            ids = sorted((i for i in shown if i > params.get("after_entry_id", 0)), reverse=True)
             page = ids[offset : offset + limit]
-            self.sent += page
+            if limit > 1:  # A single entry is only fetched for the total
+                self.sent += page
             return _response(200, {"total": len(ids), "entries": [_entry(i) for i in page]})
         entry_id = int(path.rsplit("/", 1)[1])
         self.sent.append(entry_id)
@@ -99,6 +104,16 @@ class TestSyncEntries:
     async def test_old_server_gives_same_result(self):
         server = FakeServer({2, 3, 4}, supports_ids=False)
         assert await _sync(server, {1, 2, 3}) == ([4], {1})
+
+    @pytest.mark.parametrize("ids_hide", [True, False])
+    async def test_hidden_entries_are_not_added(self, ids_hide):
+        """Miniflux 2.3.2 to 2.3.5 list the IDs of hidden entries too."""
+        server = FakeServer({1, 2, 3, 4}, hidden=frozenset({1, 4}), ids_hide=ids_hide)
+        assert await _sync(server, {2}) == ([3], set())
+
+    async def test_newly_hidden_entries_are_removed(self):
+        server = FakeServer({1, 2}, hidden=frozenset({1}))
+        assert await _sync(server, {1, 2}) == ([], {1})
 
     async def test_entry_removed_during_sync_is_skipped(self):
         server = FakeServer({1, 5})

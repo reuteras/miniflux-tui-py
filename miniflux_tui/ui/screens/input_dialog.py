@@ -142,6 +142,10 @@ class InputDialog(Screen):
             self.on_cancel()
         self.app.pop_screen()
 
+    def on_input_submitted(self, _event: Input.Submitted) -> None:
+        """Submit on Enter: the focused input handles the key before the screen can."""
+        self.action_submit()
+
     def on_button_pressed(self, event: Button.Pressed) -> None:
         """Handle button presses."""
         if event.button.id == "submit-button":

@@ -320,14 +320,18 @@ class MinifluxTuiApp(App):
         self.log("entry_list screen is installed but not an EntryListScreen instance")
         return None
 
-    async def load_categories(self) -> None:
-        """Load categories from Miniflux API."""
+    async def load_categories(self, counts: bool = False) -> None:
+        """Load categories from Miniflux API.
+
+        Args:
+            counts: Include the number of feeds and unread entries
+        """
         if not self.client:
             self.notify("API client not initialized", severity="error")
             return
 
         try:
-            self.categories = await self.client.get_categories()
+            self.categories = await self.client.get_categories(counts=counts)
             self.log(f"Loaded {len(self.categories)} categories")
 
             # Update the entry list screen if it exists
@@ -536,16 +540,13 @@ class MinifluxTuiApp(App):
 
     async def push_category_management_screen(self) -> None:
         """Push category management screen."""
-        try:
-            categories = await self.client.get_categories() if self.client else []
-        except Exception:
-            categories = []
+        await self.load_categories(counts=True)
 
         from miniflux_tui.ui.screens.category_management import (  # noqa: PLC0415
             CategoryManagementScreen,
         )
 
-        management_screen = CategoryManagementScreen(categories=categories, entries=self.entries)
+        management_screen = CategoryManagementScreen(categories=self.categories)
         self.push_screen(management_screen)
 
     async def reconnect_client(self) -> bool:

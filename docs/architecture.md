@@ -455,9 +455,8 @@ Ideas that are not started, in rough priority order. Open an issue before workin
 
 The Miniflux API and Python client already support these:
 
-1. **Category visibility and counts**: hide a category from the global list and show its feed and unread counts
-2. **Keep fetched content**: optionally store downloaded original content on the server (`update_content`)
-3. **More feed options**: ignore entry updates and fetch through the server's proxy
+1. **Keep fetched content**: optionally store downloaded original content on the server (`update_content`)
+2. **More feed options**: ignore entry updates and fetch through the server's proxy
 
 ### Needs design
 
@@ -473,6 +472,9 @@ Features that need a newer server must fall back or explain why they are unavail
 | Feature                          | Miniflux version | On older servers               |
 |----------------------------------|------------------|--------------------------------|
 | Sync by entry IDs                | 2.3.2            | Fetches all entries            |
+| Sync by IDs with hidden entries  | 2.3.6            | Fetches all entries            |
+| Hide or show categories          | 2.2.8            | Shows an error                 |
+| Leave out hidden entries         | 2.2.0            | Shows them in the unread list  |
 | Set starred state                | 2.3.2            | Sends one toggle without retry |
 | Share entries                    | 2.3.6            | Shows an error                 |
 | Phrases, `OR` and `-` in search  | 2.3.2            | Matches entries with all words |

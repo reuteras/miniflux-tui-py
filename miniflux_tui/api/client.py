@@ -36,6 +36,10 @@ _NON_RETRYABLE_ERRORS: tuple[type[Exception], ...] = (
 
 _PAGE_SIZE = 100
 
+# The unread list, without hidden categories and feeds like in the web interface.
+# Servers older than Miniflux 2.2.0 ignore the second filter.
+_UNREAD_FILTERS: dict[str, Any] = {"status": ["unread"], "globally_visible": True}
+
 # Largest page the server allows for the entry ID endpoint
 _ID_PAGE_SIZE = 10_000
 
@@ -58,6 +62,13 @@ class SharingUnavailableError(Exception):
 
     def __init__(self) -> None:
         super().__init__("Entry not found, or the server is older than Miniflux 2.3.6")
+
+
+class HidingUnavailableError(Exception):
+    """The server is too old to hide categories through the API."""
+
+    def __init__(self) -> None:
+        super().__init__("Hiding categories needs Miniflux 2.2.8 or newer")
 
 
 def _local_midnight(day: date) -> int:
@@ -241,6 +252,8 @@ class MinifluxClient:
         """
         Get unread feed entries with retry logic and automatic pagination.
 
+        Entries in hidden categories and feeds are left out.
+
         Args:
             limit: Maximum number of entries to retrieve in a single request,
                 or ``None`` (default) to page through all unread entries
@@ -249,7 +262,7 @@ class MinifluxClient:
         Returns:
             List of unread Entry objects
         """
-        return await self._get_entries_paged(limit, offset, status=["unread"])
+        return await self._get_entries_paged(limit, offset, **_UNREAD_FILTERS)
 
     async def get_starred_entries(self, limit: int | None = None, offset: int = 0) -> list[Entry]:
         """
@@ -307,8 +320,8 @@ class MinifluxClient:
     async def sync_entries(self, known_ids: set[int], starred: bool = False) -> tuple[list[Entry], set[int]]:
         """Compare known entries with the server and fetch only the new ones.
 
-        Servers older than Miniflux 2.3.2 cannot list entry IDs; for those all
-        entries are fetched.
+        All entries are fetched if the server cannot list their IDs (before
+        Miniflux 2.3.2) or lists hidden ones too (before 2.3.6).
 
         Args:
             known_ids: IDs of the entries already loaded
@@ -317,8 +330,14 @@ class MinifluxClient:
         Returns:
             Tuple of (entries to add, IDs to remove)
         """
-        filters: dict[str, Any] = {"starred": True} if starred else {"status": ["unread"]}
+        filters: dict[str, Any] = {"starred": True} if starred else _UNREAD_FILTERS
         server_ids = await self._get_entry_ids(**filters)
+        # Before Miniflux 2.3.6 the ID list includes hidden entries. They look
+        # like new ones, so this only needs checking when something is new.
+        if server_ids is not None and not starred and server_ids - known_ids:
+            response = await self._call_with_retry(self.client.get_entries, limit=1, **filters)
+            if response.get("total") != len(server_ids):
+                server_ids = None
         if server_ids is None:
             entries = await self._get_entries_paged(None, 0, **filters)
             server_ids = {entry.id for entry in entries}
@@ -477,13 +496,16 @@ class MinifluxClient:
         """
         await self._call_with_retry(self.client.refresh_feed, feed_id)
 
-    async def get_categories(self) -> list[Category]:
+    async def get_categories(self, counts: bool = False) -> list[Category]:
         """Get all categories with retry logic.
+
+        Args:
+            counts: Include the number of feeds and unread entries
 
         Returns:
             List of Category objects
         """
-        response = await self._call_with_retry(self.client.get_categories)
+        response = await self._call_with_retry(self.client.get_categories, counts=counts)
         # The official client returns a list directly, not wrapped in a dict
         if isinstance(response, list):
             return [Category.from_dict(cat) for cat in response]
@@ -515,6 +537,22 @@ class MinifluxClient:
         """
         response = await self._call_with_retry(self.client.update_category, category_id, title)
         return Category.from_dict(response)
+
+    async def set_category_hidden(self, category_id: int, hidden: bool) -> None:
+        """Hide a category from the unread list, or show it again.
+
+        Args:
+            category_id: ID of the category
+            hidden: Whether to hide it
+
+        Raises:
+            HidingUnavailableError: If the server is older than Miniflux 2.2.8
+        """
+        try:
+            await self._call_with_retry(self.client.update_category, category_id, hide_globally=hidden)
+        except BadRequest as e:
+            # Older servers refuse an update without a title
+            raise HidingUnavailableError from e
 
     async def delete_category(self, category_id: int) -> None:
         """Delete a category with retry logic.
