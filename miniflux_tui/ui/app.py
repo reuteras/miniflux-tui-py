@@ -12,7 +12,7 @@ from textual.driver import Driver
 from textual.notifications import SeverityLevel
 
 from miniflux_tui.api.client import MinifluxClient
-from miniflux_tui.api.models import Category, Entry, Feed
+from miniflux_tui.api.models import Category, Entry, EntrySearch, Feed
 from miniflux_tui.config import Config
 from miniflux_tui.themes import get_available_themes, get_theme
 from miniflux_tui.utils import strip_control_chars
@@ -504,6 +504,26 @@ class MinifluxTuiApp(App):
             error_details = traceback.format_exc()
             self.notify(f"Error loading feeds: {e}", severity="error")
             self.log(f"Full error:\n{error_details}")
+
+    def push_search_screen(self, search: EntrySearch) -> None:
+        """Show the results of a server-side search.
+
+        Args:
+            search: What to search for
+        """
+        from miniflux_tui.ui.screens.entry_search import EntrySearchScreen  # noqa: PLC0415
+
+        self.push_screen(
+            EntrySearchScreen(
+                search,
+                categories=self.categories,
+                unread_color=self.config.unread_color,
+                read_color=self.config.read_color,
+                default_sort=self.config.default_sort,
+                group_by_feed=self.config.default_group_by_feed,
+                group_collapsed=self.config.group_collapsed,
+            )
+        )
 
     def push_feed_management_screen(self) -> None:
         """Push feed management screen."""

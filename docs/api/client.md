@@ -12,6 +12,7 @@
         - change_entry_status
         - set_starred
         - save_entry
+        - search_entries
         - share_entry
         - unshare_entry
         - sync_entries

@@ -250,8 +250,9 @@ class TestHistoryScreen:
         """Test that history screen inherits all key bindings."""
         screen = EntryHistoryScreen()
 
-        # Should have all the same bindings as EntryListScreen
-        binding_keys = [b.key for b in _bindings(screen)]
+        # Should have all the same bindings as EntryListScreen (merged by Textual)
+        binding_keys = set(screen._bindings.key_to_bindings)
+        assert {b.key for b in _bindings(EntryListScreen([]))} <= binding_keys
 
         # Check key bindings exist (updated for new g-prefix mode)
         assert "g" in binding_keys  # g-prefix mode (for g+u, g+b, g+h, g+c, g+f, g+s)

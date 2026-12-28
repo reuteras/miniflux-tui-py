@@ -3,11 +3,11 @@
 
 from typing import Any
 
-from miniflux_tui.ui.screens.entry_list import EntryListScreen
+from miniflux_tui.ui.screens.entry_results import EntryResultsScreen
 
 
-class EntryHistoryScreen(EntryListScreen):
-    """Screen displaying previously read entries - extends EntryListScreen.
+class EntryHistoryScreen(EntryResultsScreen):
+    """Screen displaying previously read entries - extends EntryResultsScreen.
 
     Pressing Shift+h in this screen returns to the main entry list.
     """
@@ -26,6 +26,10 @@ class EntryHistoryScreen(EntryListScreen):
         super().on_mount()
         self.app.log("EntryHistoryScreen.on_mount called")
         self.run_worker(self._load_history, exclusive=True)  # type: ignore[arg-type]
+
+    async def _load_results(self) -> None:
+        """Reload the history."""
+        await self._load_history()
 
     async def _load_history(self) -> None:
         """Load history entries asynchronously."""
@@ -70,32 +74,4 @@ class EntryHistoryScreen(EntryListScreen):
         instead of opening history again.
         """
         self.app.log("History screen: action_show_history - popping back to main list")
-        self.app.pop_screen()
-
-    def action_show_unread(self) -> None:
-        """Load unread entries and return to main entry list."""
-        self.run_worker(self._do_show_unread(), exclusive=True)
-
-    async def _do_show_unread(self) -> None:
-        """Override: load unread entries then navigate back to main screen."""
-        if hasattr(self.app, "load_entries"):
-            try:
-                self._start_loading_animation("Loading unread entries...")
-                await self.app.load_entries("unread")
-            finally:
-                self._stop_loading_animation()
-        self.app.pop_screen()
-
-    def action_show_starred(self) -> None:
-        """Load starred entries and return to main entry list."""
-        self.run_worker(self._do_show_starred(), exclusive=True)
-
-    async def _do_show_starred(self) -> None:
-        """Override: load starred entries then navigate back to main screen."""
-        if hasattr(self.app, "load_entries"):
-            try:
-                self._start_loading_animation("Loading starred entries...")
-                await self.app.load_entries("starred")
-            finally:
-                self._stop_loading_animation()
         self.app.pop_screen()

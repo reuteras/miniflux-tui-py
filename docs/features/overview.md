@@ -82,13 +82,16 @@ Cycle through modes with `s` key.
 - `t` - Show only starred entries
 - Press again to show all entries
 
-**Search** (`/`)
+**Filter Loaded Entries** (`/`)
 
-- Interactive search dialog
-- Search by entry title or content
+- Filter by entry title or content
 - Case-insensitive matching
-- Real-time filtering as you type
-- Clear search with empty query
+- Clear with an empty query
+
+**Search All Entries** (`Shift+F`)
+
+- Searches every entry on the server, including read ones
+- Limit by category, feed, status, starred or publication date
 
 ## Feed Management
 
@@ -211,9 +214,9 @@ Access with `Shift+H` key.
 
 - View 200 most recently read entries
 - Same navigation and actions as main entry list
-- Filter by date range
-- Filter by specific feed
-- Search through history
+- Filter the loaded history with `/`
+- Search all read entries by text, feed or date with `Shift+F`
+- Reload with `,`
 - Toggle back to main list with `Shift+H`
 
 **History Actions**

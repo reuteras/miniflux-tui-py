@@ -5,6 +5,7 @@ import asyncio
 import logging
 import warnings
 from collections.abc import Callable
+from datetime import date, datetime, timedelta
 from functools import partial
 from types import TracebackType
 from typing import Any, Self, TypeVar
@@ -16,7 +17,7 @@ from miniflux import Client as MinifluxClientBase
 
 from miniflux_tui.constants import BACKOFF_FACTOR, MAX_RETRIES
 
-from .models import Category, Entry, Feed
+from .models import Category, Entry, EntrySearch, Feed
 
 T = TypeVar("T")
 
@@ -57,6 +58,11 @@ class SharingUnavailableError(Exception):
 
     def __init__(self) -> None:
         super().__init__("Entry not found, or the server is older than Miniflux 2.3.6")
+
+
+def _local_midnight(day: date) -> int:
+    """Return the Unix timestamp at which a day starts in local time."""
+    return int(datetime(day.year, day.month, day.day).astimezone().timestamp())
 
 
 def _parse_entries(raw_entries: object) -> list[Entry]:
@@ -338,6 +344,37 @@ class MinifluxClient:
         )
 
         return _parse_entries(response.get("entries", []))
+
+    async def search_entries(self, search: EntrySearch, limit: int) -> tuple[list[Entry], int]:
+        """Search all entries on the server, newest first.
+
+        Args:
+            search: What to search for
+            limit: Maximum number of entries to return
+
+        Returns:
+            Tuple of (entries, total number of matches)
+        """
+        filters: dict[str, Any] = {"status": [search.status] if search.status else ["read", "unread"]}
+        if search.query:
+            filters["search"] = search.query
+        if search.category_id is not None:
+            filters["category_id"] = search.category_id
+        if search.feed_id is not None:
+            filters["feed_id"] = search.feed_id
+        if search.starred:
+            filters["starred"] = True
+        # Both limits are exclusive on the server
+        if search.published_from:
+            filters["published_after"] = _local_midnight(search.published_from) - 1
+        if search.published_to:
+            filters["published_before"] = _local_midnight(search.published_to + timedelta(days=1))
+
+        response = await self._call_with_retry(
+            self.client.get_entries, limit=limit, offset=0, order="published_at", direction="desc", **filters
+        )
+        entries = _parse_entries(response.get("entries") or [])
+        return entries, response.get("total", len(entries))
 
     async def change_entry_status(self, entry_id: int, status: str) -> None:
         """

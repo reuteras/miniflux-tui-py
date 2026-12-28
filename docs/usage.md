@@ -97,9 +97,25 @@ Press again to return to all entries in the current feed list.
 
 ### Search Entries
 
-Press `/` to open an interactive search dialog where you can enter search terms to filter entries by title or content. The search is case-insensitive and will show all matching entries.
+Press `/` to filter the entries that are already loaded by title or content. The filter is case-insensitive and also matches parts of words. To clear it, press `/` again and submit an empty search term.
 
-To clear the search, press `/` again and submit an empty search term.
+Press `Shift+F` to search all entries on the server, including read ones. You can limit the search by:
+
+- Category or feed
+- Read or unread status
+- Starred entries
+- Publication date (first and last day, as `YYYY-MM-DD`)
+
+Leave the search text empty to use only the filters. The server matches whole words, and all words must match. Miniflux 2.3.2 or newer also understands `"exact phrases"`, `OR` and `-excluded` words.
+
+Results open in their own list with the newest 200 matches. In that list:
+
+| Key       | Action                                 |
+|-----------|----------------------------------------|
+| `Shift+F` | Change the search                      |
+| `,`       | Run the search again                   |
+| `/`       | Filter the results                     |
+| `Escape`  | Go back                                |
 
 ### Reading History
 
@@ -438,7 +454,7 @@ In the entry reader, you can also:
 ### Working with Many Entries
 
 1. **Filter by status** - Use `u` for unread or `t` for starred entries
-2. **Search efficiently** - Use `/` to search by title or content
+2. **Search efficiently** - Use `/` to filter loaded entries and `Shift+F` to search everything
 3. **Refresh and sync** - Use `r` or `Shift+R` to refresh feeds on server, then `,` to sync
 4. **Star for later** - Use `*` to bookmark entries for review later
 5. **Review history** - Use `Shift+H` to check recently read entries
@@ -475,7 +491,8 @@ Press `?` in the application at any time to see this same reference in a help sc
 | ,          | Sync entries from server (fetch new)             |
 | u          | Show unread entries only                         |
 | t          | Show starred entries only                        |
-| /          | Search entries (interactive dialog)              |
+| /          | Filter the loaded entries                        |
+| Shift+F    | Search all entries on the server                 |
 | Shift+M    | Manage categories                                |
 | Shift+H    | Toggle reading history view                      |
 | x          | Open scraping rule helper                        |

@@ -49,7 +49,7 @@ This project has reached production stability with:
 - 🗂️ **Multiple sort modes** - date (newest first), feed (alphabetical), or status (unread first)
 - 📁 **Group by feed** or category with expand/collapse
 - 🔍 **Filter by status** - unread only or starred only
-- 🔎 **Search** through entries by title or content
+- 🔎 **Search** all entries on the server, or filter the loaded ones by title or content
 - 🏷️ **Category management** - organize feeds into categories
 
 ### Feed Management
@@ -247,7 +247,8 @@ To create a token:
 | ,          | Sync entries from server (fetch new)             |
 | u          | Show unread entries only                         |
 | t          | Show starred entries only                        |
-| /          | Search entries (interactive dialog)              |
+| /          | Filter the loaded entries                        |
+| Shift+F    | Search all entries on the server                 |
 | Shift+M    | Manage categories                                |
 | Shift+H    | Toggle reading history view                      |
 | x          | Open scraping rule helper                        |
