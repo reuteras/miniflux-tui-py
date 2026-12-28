@@ -43,6 +43,14 @@ class EntryApiClientProtocol(Protocol):
         """Fetch the original HTML content for the entry."""
         raise NotImplementedError
 
+    async def save_original_content(self, entry_id: int) -> str:
+        """Fetch the original HTML content and store it on the server."""
+        raise NotImplementedError
+
+    async def get_feed(self, feed_id: int) -> Feed:
+        """Fetch a feed with its current settings."""
+        raise NotImplementedError
+
     async def update_feed(self, feed_id: int, **kwargs: Any) -> Feed:
         """Update the feed's settings."""
         raise NotImplementedError

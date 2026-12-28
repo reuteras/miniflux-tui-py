@@ -3,6 +3,7 @@
 
 import asyncio
 import logging
+import re
 import warnings
 from collections.abc import Callable
 from datetime import date, datetime, timedelta
@@ -69,6 +70,13 @@ class HidingUnavailableError(Exception):
 
     def __init__(self) -> None:
         super().__init__("Hiding categories needs Miniflux 2.2.8 or newer")
+
+
+class SavingUnavailableError(Exception):
+    """The server is too old to store downloaded content."""
+
+    def __init__(self) -> None:
+        super().__init__("Saving articles needs Miniflux 2.2.8 or newer")
 
 
 def _local_midnight(day: date) -> int:
@@ -644,6 +652,26 @@ class MinifluxClient:
             Original content HTML
         """
         response = await self._call_with_retry(self.client.fetch_entry_content, entry_id)
+        return response.get("content", "")
+
+    async def save_original_content(self, entry_id: int) -> str:
+        """Download the original content and store it in the entry on the server.
+
+        Args:
+            entry_id: ID of the entry
+
+        Returns:
+            Original content HTML
+
+        Raises:
+            SavingUnavailableError: If the server is older than Miniflux 2.2.8
+        """
+        # Older servers answer normally without storing anything.
+        # Development versions such as "2.3.x-dev" do not match and are accepted.
+        version = re.match(r"(\d+)\.(\d+)\.(\d+)", str((await self.get_version()).get("version", "")))
+        if version and tuple(map(int, version.groups())) < (2, 2, 8):
+            raise SavingUnavailableError
+        response = await self._call_with_retry(self.client.fetch_entry_content, entry_id, update_content=True)
         return response.get("content", "")
 
     async def get_version(self) -> dict:

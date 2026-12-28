@@ -26,7 +26,7 @@ The main screen showing the list of entries.
 | `action_cursor_up`     | `k`     | Move cursor up       |
 | `action_select_entry`  | `Enter` | Open entry in reader |
 | `action_toggle_read`   | `m`     | Toggle read/unread   |
-| `action_toggle_star`   | `*`     | Toggle star status   |
+| `action_toggle_star`   | `f`     | Toggle star status   |
 | `action_cycle_sort`    | `s`     | Cycle sort modes     |
 | `action_toggle_group`  | `g`     | Toggle grouping      |
 | `action_expand_feed`   | `l`     | Expand feed          |
@@ -65,7 +65,7 @@ The detailed view for reading a single entry.
 | `action_next_entry`      | `J`     | Move to next entry     |
 | `action_prev_entry`      | `K`     | Move to previous entry |
 | `action_toggle_read`     | `m`     | Toggle read/unread     |
-| `action_toggle_star`     | `*`     | Toggle star            |
+| `action_toggle_star`     | `f`     | Toggle star            |
 | `action_save_entry`      | `e`     | Save entry             |
 | `action_open_in_browser` | `o`     | Open URL in browser    |
 

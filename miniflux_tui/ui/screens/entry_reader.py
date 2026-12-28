@@ -19,7 +19,7 @@ from textual.widgets import Footer, Header, Markdown, Static
 
 from miniflux_tui.api.models import Entry
 from miniflux_tui.constants import CONTENT_SEPARATOR
-from miniflux_tui.ui.protocols import EntryReaderAppProtocol
+from miniflux_tui.ui.protocols import EntryApiClientProtocol, EntryReaderAppProtocol
 from miniflux_tui.ui.screens.confirm_dialog import ConfirmDialog
 from miniflux_tui.utils import format_count_suffix, get_star_icon, strip_control_chars
 
@@ -168,6 +168,7 @@ class EntryReaderScreen(Screen):
         Binding("o", "open_browser", "Open in Browser"),
         Binding("v", "open_browser", "Open URL", show=False),
         Binding("d", "fetch_original", "Download Original"),
+        Binding("D", "save_original", "Save Original", show=False),
         # Link navigation
         Binding("tab", "next_link", "Next Link", show=True),
         Binding("shift+tab", "previous_link", "Previous Link", show=True),
@@ -812,6 +813,56 @@ class EntryReaderScreen(Screen):
                 self.log(f"Error fetching original content: {e}")
                 self.log(traceback.format_exc())
                 self.notify(f"Error fetching content: {e}", severity="error")
+
+    def action_save_original(self) -> None:
+        """Replace the content stored on the server with the original article."""
+        entry = self.entry
+
+        def on_confirm() -> None:
+            self.run_worker(self._do_save_original(entry), exclusive=True)
+
+        self.app.push_screen(
+            ConfirmDialog(
+                title="Save Original Article?",
+                message=(
+                    f"{entry.title}\n\nThis downloads the original article and replaces "
+                    "the content stored on the server, for all your clients."
+                ),
+                confirm_label="Save",
+                on_confirm=on_confirm,
+            )
+        )
+
+    async def _do_save_original(self, entry: Entry) -> None:
+        """Download the original article, store it on the server and show it."""
+        app = self._resolve_app()
+        if not (app and app.client):
+            return
+        self.notify("Saving original article...")
+        try:
+            content = await app.client.save_original_content(entry.id)
+        except Exception as e:
+            self.notify(f"Failed to save article: {e}", severity="error", markup=False)
+            return
+
+        entry.content = content
+        # Another entry may have been opened in the meantime
+        if self.entry is entry:
+            await self.refresh_screen()
+
+        message = "Original article saved on the server"
+        if await self._refresh_replaces_content(app.client, entry.feed_id):
+            message += '. A feed refresh can undo this. To keep saved articles, turn on "Ignore entry updates" in the feed settings (X).'
+        self.notify(message, timeout=10)
+
+    @staticmethod
+    async def _refresh_replaces_content(client: EntryApiClientProtocol, feed_id: int) -> bool:
+        """Return True if refreshing the feed overwrites stored entries."""
+        try:
+            feed = await client.get_feed(feed_id)
+        except Exception:
+            return False  # Only used for a hint
+        return not (feed.crawler or feed.ignore_entry_updates)
 
     async def action_next_entry(self) -> None:
         """Navigate to next entry."""

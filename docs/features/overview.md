@@ -16,7 +16,7 @@ This page provides a comprehensive overview of all features available in miniflu
 **Entry Management**
 
 - Mark entries as read/unread with a single keystroke (`m`)
-- Star/unstar entries to bookmark for later (`*`)
+- Star/unstar entries to bookmark for later (`f`)
 - Automatically mark entries as read when navigating away
 - Save entries to third-party services like Pocket or Instapaper (`e`)
 - Share entries through a public link (`y` in the reader, Miniflux 2.3.6 or newer)
@@ -26,7 +26,8 @@ This page provides a comprehensive overview of all features available in miniflu
 - HTML to Markdown conversion for readable terminal display
 - Full entry content with preserved formatting
 - Metadata display: feed name, publish date, URL
-- Fetch original content for truncated articles (`f`)
+- Fetch original content for truncated articles (`d`)
+- Save the original content on the server for all your clients (`Shift+D`)
 
 **Browser Integration**
 
@@ -124,7 +125,8 @@ Access comprehensive feed configuration with `X` key.
 
 - HTTP authentication (username/password)
 - Custom User-Agent headers
-- Proxy configuration
+- Proxy configuration, or the proxy set on the server
+- Ignore entry updates
 - HTTPS certificate verification
 - Disable HTTP/2
 

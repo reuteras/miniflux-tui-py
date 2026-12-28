@@ -451,13 +451,6 @@ This handles:
 
 Ideas that are not started, in rough priority order. Open an issue before working on one.
 
-### Ready to build
-
-The Miniflux API and Python client already support these:
-
-1. **Keep fetched content**: optionally store downloaded original content on the server (`update_content`)
-2. **More feed options**: ignore entry updates and fetch through the server's proxy
-
 ### Needs design
 
 1. **Export entries**: save an entry as Markdown or another format
@@ -478,5 +471,7 @@ Features that need a newer server must fall back or explain why they are unavail
 | Set starred state                | 2.3.2            | Sends one toggle without retry |
 | Share entries                    | 2.3.6            | Shows an error                 |
 | Phrases, `OR` and `-` in search  | 2.3.2            | Matches entries with all words |
+| Save original articles           | 2.2.8            | Shows an error                 |
+| Ignore entry updates             | 2.2.18           | Ignored by the server          |
 | Entry blocking and allow rules   | 2.2.10           | Ignored by the server          |
 | Disable HTTP/2                   | 2.1.1            | Ignored by the server          |

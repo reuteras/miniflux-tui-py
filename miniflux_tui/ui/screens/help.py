@@ -93,7 +93,7 @@ class HelpScreen(Screen):
             yield Static("  ↑/↓ or k/j      Navigate entries")
             yield Static("  Enter           Open entry")
             yield Static("  m               Toggle read/unread")
-            yield Static("  *               Toggle star")
+            yield Static("  f               Toggle star")
             yield Static("  H               Return to main entry list")
             yield Static("  [dim]All other entry list keys work the same[/dim]\n")
 
@@ -123,6 +123,7 @@ class HelpScreen(Screen):
             yield Static("  U               Stop sharing the entry")
             yield Static("  o or v          Open in browser")
             yield Static("  d               Download/fetch original content")
+            yield Static("  D               Download it and save it on the server")
             yield Static("  Tab/Shift+Tab   Navigate links in content")
             yield Static("  Enter           Open focused link")
             yield Static("  c               Clear link focus")
