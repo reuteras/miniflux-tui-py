@@ -453,10 +453,9 @@ Ideas that are not started, in rough priority order. Open an issue before workin
 
 ### Needs design
 
-1. **Export entries**: save an entry as Markdown or another format
-2. **Custom keybindings**: let users change keys in the config file
-3. **Local cache and offline mode**: read cached entries without a connection
-4. **Large lists**: virtual scrolling for thousands of entries
+1. **Custom keybindings**: let users change keys in the config file
+2. **Local cache and offline mode**: read cached entries without a connection
+3. **Large lists**: virtual scrolling for thousands of entries
 
 ### Server version support
 

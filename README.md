@@ -272,6 +272,7 @@ To create a token:
 | o               | Open in browser                   |
 | d               | Fetch original content            |
 | Shift+D         | Fetch it and save it on the server |
+| w               | Export as a Markdown file         |
 | X               | Open feed settings                |
 | x               | Open scraping rule helper         |
 | b or Esc        | Back to list                      |

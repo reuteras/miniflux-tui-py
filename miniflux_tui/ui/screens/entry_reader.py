@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: MIT
 """Entry reader screen for viewing feed entry content."""
 
+import asyncio
 import re
 import traceback
 import webbrowser
 from contextlib import suppress
+from pathlib import Path
 from typing import Any, ClassVar
 from urllib.parse import urlparse
 
@@ -19,6 +21,13 @@ from textual.widgets import Footer, Header, Markdown, Static
 
 from miniflux_tui.api.models import Entry
 from miniflux_tui.constants import CONTENT_SEPARATOR
+from miniflux_tui.export import (
+    DEFAULT_EXPORT_DIRECTORY,
+    entry_to_markdown,
+    export_directory,
+    export_filename,
+    write_export,
+)
 from miniflux_tui.ui.protocols import EntryApiClientProtocol, EntryReaderAppProtocol
 from miniflux_tui.ui.screens.confirm_dialog import ConfirmDialog
 from miniflux_tui.utils import format_count_suffix, get_star_icon, strip_control_chars
@@ -167,6 +176,7 @@ class EntryReaderScreen(Screen):
         Binding("U", "unshare_entry", "Stop Sharing", show=False),
         Binding("o", "open_browser", "Open in Browser"),
         Binding("v", "open_browser", "Open URL", show=False),
+        Binding("w", "export_entry", "Export"),
         Binding("d", "fetch_original", "Download Original"),
         Binding("D", "save_original", "Save Original", show=False),
         # Link navigation
@@ -697,6 +707,50 @@ class EntryReaderScreen(Screen):
                 self.notify(f"Entry saved: {self.entry.title}")
             except Exception as e:
                 self.notify(f"Failed to save entry: {e}", severity="error")
+
+    async def action_export_entry(self) -> None:
+        """Save the entry as a Markdown file."""
+        entry = self.entry
+        config = getattr(self.app, "config", None)
+        try:
+            directory = export_directory(getattr(config, "export_directory", DEFAULT_EXPORT_DIRECTORY))
+            path = directory / export_filename(entry)
+        except ValueError as e:
+            self.notify(f"Failed to export entry: {e}", severity="error", markup=False)
+            return
+
+        text = entry_to_markdown(entry, self._sanitize_feed_html(entry.content))
+        try:
+            await asyncio.to_thread(write_export, path, text)
+        except FileExistsError:
+            self._confirm_export_overwrite(path, text)
+        except OSError as e:
+            self.notify(f"Failed to export entry: {e}", severity="error", markup=False)
+        else:
+            self.notify(f"Exported to {path}", timeout=10, markup=False)
+
+    def _confirm_export_overwrite(self, path: Path, text: str) -> None:
+        """Ask before replacing a file, which may contain the user's notes."""
+
+        async def overwrite() -> None:
+            try:
+                await asyncio.to_thread(write_export, path, text, overwrite=True)
+            except OSError as e:
+                self.notify(f"Failed to export entry: {e}", severity="error", markup=False)
+                return
+            self.notify(f"Exported to {path}", timeout=10, markup=False)
+
+        def on_confirm() -> None:
+            self.run_worker(overwrite(), exclusive=True)
+
+        self.app.push_screen(
+            ConfirmDialog(
+                title="Replace File?",
+                message=f"{path} already exists.\n\nReplacing it removes any changes you made to it.",
+                confirm_label="Replace",
+                on_confirm=on_confirm,
+            )
+        )
 
     def action_share_entry(self) -> None:
         """Copy the public link to the entry, asking first if that would publish it."""

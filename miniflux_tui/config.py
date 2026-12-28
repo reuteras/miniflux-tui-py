@@ -14,6 +14,8 @@ from pathlib import Path, PurePosixPath
 from textwrap import dedent
 from typing import NoReturn
 
+from miniflux_tui.export import DEFAULT_EXPORT_DIRECTORY, export_directory
+
 
 def _normalize_command(command: Sequence[str] | str) -> tuple[str, ...]:
     """Normalize a command into a tuple of executable arguments."""
@@ -63,6 +65,26 @@ def _validate_command_parts(parts: list[str]) -> None:
         if not part:
             msg = "Command arguments cannot be empty strings"
             raise ValueError(msg)
+
+
+def _is_export_directory(value: object) -> bool:
+    """Return True if the value can be used as export directory."""
+    if not isinstance(value, str):
+        return False
+    try:
+        export_directory(value)
+    except ValueError:
+        return False
+    return True
+
+
+def _export_validations(export: object) -> list[tuple[bool, str]]:
+    """Return the checks for the export section as (condition, error_message)."""
+    if not isinstance(export, dict):
+        return [(False, "export must be a section: [export]")]
+    if "directory" not in export:
+        return []
+    return [(_is_export_directory(export["directory"]), "export.directory must be an absolute path or start with ~")]
 
 
 def validate_config(config_dict: dict) -> tuple[bool, str]:
@@ -144,6 +166,8 @@ def validate_config(config_dict: dict) -> tuple[bool, str]:
                 )
             )
 
+        validations.extend(_export_validations(config_dict.get("export", {})))
+
     # Check all validations
     for condition, error_msg in validations:
         if not condition:
@@ -171,6 +195,7 @@ class Config:
         theme_name: str = "dark",
         link_highlight_bg: str | None = None,
         link_highlight_fg: str | None = None,
+        export_directory: str = DEFAULT_EXPORT_DIRECTORY,
     ):
         self.server_url = server_url
         self._password_command = _normalize_command(password)
@@ -186,6 +211,7 @@ class Config:
         self.theme_name = theme_name
         self.link_highlight_bg = link_highlight_bg
         self.link_highlight_fg = link_highlight_fg
+        self.export_directory = export_directory
 
     @property
     def password_command(self) -> tuple[str, ...]:
@@ -301,6 +327,7 @@ class Config:
             theme_name=settings["theme_name"],
             link_highlight_bg=settings["link_highlight_bg"],
             link_highlight_fg=settings["link_highlight_fg"],
+            export_directory=settings["export_directory"],
         )
 
     def save_theme_preference(self, config_path: Path | None = None) -> None:
@@ -470,6 +497,7 @@ def _extract_config_settings(data: dict) -> dict:
         "group_collapsed": group_collapsed,
         "show_info_messages": show_info_messages,
         "text_width": text_width,
+        "export_directory": data.get("export", {}).get("directory", DEFAULT_EXPORT_DIRECTORY),
     }
 
 
@@ -605,6 +633,11 @@ group_collapsed = false
 # Show information messages (e.g., "Refreshing...", "Loaded N entries")
 # Set to false to only show warnings and errors (default: true)
 show_info_messages = true
+
+[export]
+# Where "w" in the entry reader saves entries as Markdown files
+# (default: "~/Documents/miniflux")
+# directory = "~/notes/articles"
 """
 
     # Always write config using UTF-8 to avoid locale-dependent encoding issues
@@ -701,6 +734,11 @@ group_collapsed = false
 # Show information messages (e.g., "Refreshing...", "Loaded N entries")
 # Set to false to only show warnings and errors (default: true)
 show_info_messages = true
+
+[export]
+# Where "w" in the entry reader saves entries as Markdown files
+# (default: "~/Documents/miniflux")
+# directory = "~/notes/articles"
 """
 
     with Path.open(config_path, "w", encoding="utf-8") as f:
