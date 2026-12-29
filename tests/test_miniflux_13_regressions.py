@@ -70,6 +70,10 @@ async def test_redirect_points_at_config(client, http):
     assert http.call_count == 1
 
 
+def _raise(error: Exception) -> None:
+    raise error
+
+
 @pytest.mark.parametrize(
     ("error", "expected"),
     [
@@ -83,7 +87,7 @@ def test_api_call_shows_library_errors(error, expected):
     """Errors raised by requests and miniflux must reach the user."""
     screen = MagicMock()
     with api_call(screen, "test operation"):
-        raise error
+        _raise(error)
     screen.notify.assert_called_once()
     assert expected in screen.notify.call_args.args[0]
     if isinstance(error, AccessUnauthorized):
