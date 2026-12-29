@@ -5,12 +5,61 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.9.3] - 2026-12-21
+## [0.10.0] - 2026-12-29
+
+### BUG FIXES
+
+- Repair dialogs, category actions, mark all as read and error feedback (#974)
+- Run only the shortcut when a key follows g (#980)
+- Correct documented keys and scroll the reader with the arrows (#982)
+- Go back with b and list feeds in feed management (#984)
+
+### CI/CD
+
+- run Renovate from renovate-config-github (#968)
+
+### DOCUMENTATION
+
+- add a logo (#971)
+
+### FEATURES
+
+- Add ID-based sync, entry sharing and new feed settings (#975)
+- Search all entries on the server (#976)
+- Show category counts and hide categories from the unread list (#977)
+- Save original articles on the server and add feed options (#978)
+- Export entries as Markdown files (#979)
+
+### MAINTENANCE
+
+- bump the actions-deps group with 3 updates (#963) 🤖
+- bump https://github.com/betterleaks/betterleaks (#964) 🤖
+- bump mypy (#965) 🤖
+- bump the actions-deps group with 2 updates (#966) 🤖
+- bump https://github.com/betterleaks/betterleaks (#967) 🤖
+- bump the package-dev-deps group with 3 updates (#969) 🤖
+- bump https://github.com/astral-sh/ruff-pre-commit (#970) 🤖
+- bump pylint (#972) 🤖
+- bump actions/create-github-app-token (#973) 🤖
+- bump pyscn (#983) 🤖
+
+
+
+#### Contributors
+
+Thank you to everyone who contributed to this release!
+
+**Humans:** 👤 Peter Reuterås
+
+**AI & Automation:** 🤖 Claude (AI Assistant), dependabot[bot] (Dependencies)
+
+## [v0.9.3] - 2026-12-21
 
 ### MAINTENANCE
 
 - bump renovatebot/github-action (#961) 🤖
 - bump miniflux from 1.2.0 to 1.3.0 in the package-deps group (#960) 🤖
+- Release v0.9.3 (#962)
 
 
 
