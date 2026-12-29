@@ -10,7 +10,8 @@ class EntryResultsScreen(EntryListScreen):
     """An entry list with its own content, separate from the unread/starred view."""
 
     BINDINGS = [  # noqa: RUF012
-        Binding("escape", "back", "Back"),
+        Binding("b", "back", "Back"),
+        Binding("escape", "back", "Back", show=False),
     ]
 
     async def _load_results(self) -> None:

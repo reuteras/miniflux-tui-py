@@ -421,16 +421,18 @@ class TestCategoryManagementCRUDOperations:
         categories = [Category(id=1, title="Test")]
         app = CategoryManagementTestApp(categories=categories)
 
-        async with app.run_test():
+        async with app.run_test() as pilot:
             screen = cast(CategoryManagementScreen, app.screen)
+            await pilot.pause()
 
-            # Mock the input dialog
-            with patch("miniflux_tui.ui.screens.category_management.InputDialog") as mock_dialog:
+            with (
+                patch("miniflux_tui.ui.screens.category_management.InputDialog") as mock_dialog,
+                patch.object(app, "push_screen"),
+                patch.object(app, "notify") as notify,
+            ):
                 await screen.action_edit_category()
-
-                if mock_dialog.called:
-                    on_submit = mock_dialog.call_args.kwargs["on_submit"]
-                    on_submit("")  # Empty string should show error
+                mock_dialog.call_args.kwargs["on_submit"]("")
+                notify.assert_called_once_with("Category name cannot be empty", severity="error")
 
     async def test_edit_category_api_error(self) -> None:
         """Test handling API error during category editing."""

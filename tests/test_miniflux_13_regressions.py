@@ -143,7 +143,7 @@ async def test_delete_category_with_real_key_presses():
     client = MagicMock(spec=MinifluxClient)
     app = FeedbackApp(client)
     async with app.run_test(size=(80, 24)) as pilot:
-        await pilot.press("j", "d")
+        await pilot.press("d")
         await pilot.pause()
         assert isinstance(app.screen, ConfirmDialog)
         shown = "\n".join(strip.text for strip in app.screen._compositor.render_strips())

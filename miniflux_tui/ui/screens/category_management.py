@@ -69,7 +69,8 @@ class CategoryManagementScreen(Screen):
         Binding("n", "create_category", "New Category"),
         Binding("e", "edit_category", "Edit"),
         Binding("d", "delete_category", "Delete"),
-        Binding("escape", "back", "Back"),
+        Binding("b", "back", "Back"),
+        Binding("escape", "back", "Back", show=False),
     ]
 
     CSS = """
@@ -136,6 +137,12 @@ class CategoryManagementScreen(Screen):
         # Focus the list view
         if self.list_view.children:
             self.set_focus(self.list_view)
+        self.call_after_refresh(self._select_first)
+
+    def _select_first(self) -> None:
+        """Select the first item, so that keys work without moving the cursor first."""
+        if self.list_view is not None and self.list_view.index is None and self.list_view.children:
+            self.list_view.index = 0
 
     def _get_selected_category(self) -> Category | None:
         """Get the currently selected category.

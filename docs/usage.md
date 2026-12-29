@@ -108,12 +108,12 @@ Leave the search text empty to use only the filters. The server matches whole wo
 
 Results open in their own list with the newest 200 matches. In that list:
 
-| Key       | Action               |
-|-----------|----------------------|
-| `Shift+F` | Change the search    |
-| `,`       | Run the search again |
-| `/`       | Filter the results   |
-| `Escape`  | Go back              |
+| Key       | Action                |
+|-----------|-----------------------|
+| `Shift+F` | Change the search     |
+| `,`       | Run the search again  |
+| `/`       | Filter the results    |
+| `b`       | Go back (or `Escape`) |
 
 ### Reading History
 
@@ -127,6 +127,16 @@ In history view:
 - Mark entries or toggle stars as usual
 
 ## Feed Management
+
+Press `g` and then `f` to list all feeds. In this list:
+
+| Key       | Action                              |
+|-----------|-------------------------------------|
+| `Enter`   | Show details of the feed            |
+| `n`       | Add a feed                          |
+| `r`       | Refresh the feed on the server      |
+| `d`       | Delete the feed (with confirmation) |
+| `b`       | Return to entry list (or `Escape`)  |
 
 ### Expand/Collapse Feeds (Grouped Mode)
 
@@ -282,6 +292,8 @@ Press `Shift+C` to toggle grouping by category. When enabled:
 - Press `l` (or `→`) to expand a category and see its entries
 - Press `h` (or `←`) to collapse a category
 
+To switch from categories to feeds, press `w`. Press `Shift+C` again to stop grouping.
+
 ### Category Management Actions
 
 In the category management screen:
@@ -295,7 +307,7 @@ In the category management screen:
 | `n`       | Create new category                              |
 | `e`       | Edit the selected category name                  |
 | `d`       | Delete the selected category (with confirmation) |
-| `Esc`     | Return to entry list                             |
+| `b`       | Return to entry list (or `Escape`)               |
 
 ### Hidden Categories
 

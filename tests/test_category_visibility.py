@@ -12,6 +12,7 @@ from miniflux_tui.api.models import Category, EntrySearch
 from miniflux_tui.config import Config
 from miniflux_tui.ui.app import MinifluxTuiApp
 from miniflux_tui.ui.screens.category_management import CategoryListItem, CategoryManagementScreen
+from miniflux_tui.ui.screens.entry_list import EntryListScreen
 from miniflux_tui.ui.screens.entry_search import EntrySearchScreen
 
 
@@ -89,7 +90,7 @@ async def test_counts_and_visibility_are_shown(pilot):
 
 async def test_toggle_hidden(pilot, client):
     """The change is sent, shown and reversible, and the cursor stays."""
-    await pilot.press("j", "j", "v")
+    await pilot.press("j", "v")
     await _settle(pilot)
     client.set_category_hidden.assert_awaited_once_with(2, False)
     assert _labels(pilot)[1] == "📁 Rare [x] (9 unread, 2 feeds)"
@@ -102,7 +103,7 @@ async def test_toggle_hidden(pilot, client):
 async def test_failed_change_is_not_shown(pilot, client):
     """An error leaves the category as it was."""
     client.set_category_hidden.side_effect = HidingUnavailableError
-    await pilot.press("j", "v")
+    await pilot.press("v")
     await _settle(pilot)
     client.set_category_hidden.assert_awaited_once_with(1, True)
     assert "hidden" not in _labels(pilot)[0]
@@ -110,7 +111,7 @@ async def test_failed_change_is_not_shown(pilot, client):
 
 async def test_open_category(pilot, client):
     """Enter lists the unread entries, also of a hidden category."""
-    await pilot.press("j", "j", "enter")
+    await pilot.press("j", "enter")
     await _settle(pilot)
     client.search_entries.assert_awaited_once_with(EntrySearch(category_id=2, status="unread"), limit=200)
     assert isinstance(pilot.app.screen, EntrySearchScreen)
@@ -123,10 +124,24 @@ async def test_open_category(pilot, client):
 async def test_changes_reach_the_rest_of_the_app(pilot, client):
     """Renaming keeps the counts and updates the shared list."""
     client.update_category.return_value = Category(id=1, title="Daily")
-    await pilot.press("j", "e")
+    await pilot.press("e")
     await pilot.pause()
     await pilot.press(*"Daily", "enter")
     await _settle(pilot)
     assert _labels(pilot)[0] == "📁 Daily (3 unread, 1 feed)"
     assert [category.title for category in pilot.app.categories] == ["Daily", "Rare [x]"]
     assert pilot.app.get_screen("entry_list").categories is pilot.app.categories
+
+
+@pytest.mark.parametrize("key", ["b", "escape"])
+async def test_back(pilot, key):
+    """Both keys return from the entries to the categories, and then to the list."""
+    await pilot.press("enter")
+    await _settle(pilot)
+    assert isinstance(pilot.app.screen, EntrySearchScreen)
+    await pilot.press(key)
+    await _settle(pilot)
+    assert isinstance(pilot.app.screen, CategoryManagementScreen)
+    await pilot.press(key)
+    await _settle(pilot)
+    assert type(pilot.app.screen) is EntryListScreen

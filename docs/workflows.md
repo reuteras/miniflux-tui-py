@@ -33,7 +33,7 @@ quickly between screens.
 - Hit `/` to filter the loaded entries (or call `set_search_term()` from
   automation). Press `/` again and submit an empty term to clear the filter.
 - Hit `Shift+F` to search all entries on the server, including read ones, by
-  text, category, feed, status, star or date. `Escape` returns to the list.
+  text, category, feed, status, star or date. `b` returns to the list.
 
 ## Reader Actions
 

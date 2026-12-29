@@ -2071,7 +2071,7 @@ class TestCategoryGrouping:
 
         assert screen.group_by_category is True
         assert screen.group_by_feed is False
-        screen.notify.assert_called_with("Grouping by category (use h/l to collapse/expand)")
+        screen.notify.assert_called_with("Grouping by category (h/l to collapse/expand, w to group by feed, C to stop)")
         screen._populate_list.assert_called_once()
 
     def test_action_toggle_group_feed_category_disable(self, diverse_entries):
