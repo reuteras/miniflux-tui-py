@@ -232,12 +232,13 @@ To create a token:
 | ↑/↓ or k/j | Navigate entries                                 |
 | Enter      | Open entry                                       |
 | m          | Toggle read/unread                               |
+| Shift+A    | Mark all listed entries as read                  |
 | f          | Toggle star                                      |
 | e          | Save entry to third-party service                |
 | s          | Cycle sort mode (date/feed/status)               |
-| g          | Toggle grouping by feed                          |
+| w          | Toggle grouping by feed                          |
 | Shift+C    | Toggle grouping by category                      |
-| Shift+G    | Expand all feeds/categories (when grouped)       |
+| Shift+L    | Expand all feeds/categories                      |
 | Shift+Z    | Collapse all feeds/categories (when grouped)     |
 | h or ←     | Collapse individual feed/category (when grouped) |
 | l or →     | Expand individual feed/category (when grouped)   |
@@ -245,10 +246,13 @@ To create a token:
 | r          | Refresh current feed on server                   |
 | Shift+R    | Refresh all feeds on server                      |
 | ,          | Sync entries from server (fetch new)             |
-| u          | Show unread entries only                         |
-| t          | Show starred entries only                        |
+| g u        | Show unread entries                              |
+| g b        | Show starred entries                             |
+| g g        | Go to the top of the list                        |
+| Shift+G    | Go to the bottom of the list                     |
 | /          | Filter the loaded entries                        |
 | Shift+F    | Search all entries on the server                 |
+| g f        | Manage feeds                                     |
 | g Shift+C  | Manage categories                                |
 | Shift+H    | Toggle reading history view                      |
 | x          | Open scraping rule helper                        |
@@ -266,9 +270,12 @@ To create a token:
 | PageUp/PageDown | Fast scroll                       |
 | J               | Next entry                        |
 | K               | Previous entry                    |
+| m               | Mark as read                      |
 | u               | Mark as unread                    |
 | f               | Toggle star                       |
 | e               | Save entry to third-party service |
+| y               | Share: copy a public link         |
+| Shift+U         | Stop sharing                      |
 | o               | Open in browser                   |
 | d               | Fetch original content            |
 | Shift+D         | Fetch it and save it on the server |

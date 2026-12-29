@@ -61,11 +61,11 @@ Cycle through modes with `s` key.
 
 ### Grouping
 
-**Group by Feed** (`g` to toggle)
+**Group by Feed** (`w` to toggle)
 
 - Entries organized under feed headers
 - Expand/collapse individual feeds with `l`/`h`
-- Expand all feeds with `Shift+G`
+- Expand all feeds with `Shift+L`
 - Collapse all feeds with `Shift+Z`
 - Visual feed status indicators (errors, disabled state)
 
@@ -80,9 +80,8 @@ Cycle through modes with `s` key.
 
 **Status Filters**
 
-- `u` - Show only unread entries
-- `t` - Show only starred entries
-- Press again to show all entries
+- `g` then `u` - Show unread entries
+- `g` then `b` - Show starred entries
 
 **Filter Loaded Entries** (`/`)
 

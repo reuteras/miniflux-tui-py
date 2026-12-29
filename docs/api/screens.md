@@ -20,18 +20,18 @@ The main screen showing the list of entries.
 
 ### Actions
 
-| Method                 | Binding | Description          |
-|------------------------|---------|----------------------|
-| `action_cursor_down`   | `j`     | Move cursor down     |
-| `action_cursor_up`     | `k`     | Move cursor up       |
-| `action_select_entry`  | `Enter` | Open entry in reader |
-| `action_toggle_read`   | `m`     | Toggle read/unread   |
-| `action_toggle_star`   | `f`     | Toggle star status   |
-| `action_cycle_sort`    | `s`     | Cycle sort modes     |
-| `action_toggle_group`  | `g`     | Toggle grouping      |
-| `action_expand_feed`   | `l`     | Expand feed          |
-| `action_collapse_feed` | `h`     | Collapse feed        |
-| `action_refresh`       | `r`     | Refresh entries      |
+| Method                     | Binding | Description               |
+|----------------------------|---------|---------------------------|
+| `action_cursor_down`       | `j`     | Move cursor down          |
+| `action_cursor_up`         | `k`     | Move cursor up            |
+| `action_select_entry`      | `Enter` | Open entry in reader      |
+| `action_toggle_read`       | `m`     | Toggle read/unread        |
+| `action_toggle_star`       | `f`     | Toggle star status        |
+| `action_cycle_sort`        | `s`     | Cycle sort modes          |
+| `action_toggle_group_feed` | `w`     | Toggle grouping by feed   |
+| `action_expand_fold`       | `l`     | Expand feed or category   |
+| `action_collapse_fold`     | `h`     | Collapse feed or category |
+| `action_refresh`           | `r`     | Refresh feed on server    |
 
 ## EntrySearchScreen
 
@@ -60,14 +60,15 @@ The detailed view for reading a single entry.
 
 ### Available Actions
 
-| Method                   | Binding | Description            |
-|--------------------------|---------|------------------------|
-| `action_next_entry`      | `J`     | Move to next entry     |
-| `action_prev_entry`      | `K`     | Move to previous entry |
-| `action_toggle_read`     | `m`     | Toggle read/unread     |
-| `action_toggle_star`     | `f`     | Toggle star            |
-| `action_save_entry`      | `e`     | Save entry             |
-| `action_open_in_browser` | `o`     | Open URL in browser    |
+| Method                  | Binding | Description            |
+|-------------------------|---------|------------------------|
+| `action_next_entry`     | `J`     | Move to next entry     |
+| `action_previous_entry` | `K`     | Move to previous entry |
+| `action_mark_read`      | `m`     | Mark as read           |
+| `action_mark_unread`    | `u`     | Mark as unread         |
+| `action_toggle_star`    | `f`     | Toggle star            |
+| `action_save_entry`     | `e`     | Save entry             |
+| `action_open_browser`   | `o`     | Open URL in browser    |
 
 ## HelpScreen
 

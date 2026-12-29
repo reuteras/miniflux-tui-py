@@ -61,10 +61,10 @@ When you read an entry, it's automatically marked as read when you navigate away
 
 Available in the entry reader. Requires Miniflux 2.3.6 or newer.
 
-| Key       | Action                                                                 |
-|-----------|------------------------------------------------------------------------|
-| `y`       | Create a public link and copy it (asks first if not already shared)    |
-| `Shift+U` | Stop sharing, so the public link no longer works                       |
+| Key       | Action                                                              |
+|-----------|---------------------------------------------------------------------|
+| `y`       | Create a public link and copy it (asks first if not already shared) |
+| `Shift+U` | Stop sharing, so the public link no longer works                    |
 
 Anyone with the link can read the entry. Copying needs a terminal that supports OSC 52; the link is always shown too.
 
@@ -80,7 +80,7 @@ Press `s` to cycle through sort modes:
 
 ### Group by Feed
 
-Press `g` to toggle grouping by feed. When enabled:
+Press `w` to toggle grouping by feed. When enabled:
 
 - Entries are grouped under their feed name
 - Press `l` (or `→`) to expand a feed and see its entries
@@ -88,12 +88,10 @@ Press `g` to toggle grouping by feed. When enabled:
 
 ### Filter Views
 
-| Key | Action                    |
-|-----|---------------------------|
-| `u` | Show only unread entries  |
-| `t` | Show only starred entries |
-
-Press again to return to all entries in the current feed list.
+| Key           | Action               |
+|---------------|----------------------|
+| `g`, then `u` | Show unread entries  |
+| `g`, then `b` | Show starred entries |
 
 ### Search Entries
 
@@ -110,12 +108,12 @@ Leave the search text empty to use only the filters. The server matches whole wo
 
 Results open in their own list with the newest 200 matches. In that list:
 
-| Key       | Action                                 |
-|-----------|----------------------------------------|
-| `Shift+F` | Change the search                      |
-| `,`       | Run the search again                   |
-| `/`       | Filter the results                     |
-| `Escape`  | Go back                                |
+| Key       | Action               |
+|-----------|----------------------|
+| `Shift+F` | Change the search    |
+| `,`       | Run the search again |
+| `/`       | Filter the results   |
+| `Escape`  | Go back              |
 
 ### Reading History
 
@@ -132,14 +130,14 @@ In history view:
 
 ### Expand/Collapse Feeds (Grouped Mode)
 
-When in grouped mode (`g` to toggle):
+When in grouped mode (`w` to toggle):
 
-| Key       | Action                                       |
-|-----------|----------------------------------------------|
-| `l` / `→` | Expand the highlighted feed/category         |
-| `h` / `←` | Collapse the highlighted feed/category       |
-| `Shift+G` | Enable grouping by feed and expand all feeds |
-| `Shift+Z` | Collapse all feeds/categories                |
+| Key       | Action                                      |
+|-----------|---------------------------------------------|
+| `l` / `→` | Expand the highlighted feed/category        |
+| `h` / `←` | Collapse the highlighted feed/category      |
+| `Shift+L` | Expand all, or group by feed if not grouped |
+| `Shift+Z` | Collapse all feeds/categories               |
 
 ## Feed Settings
 
@@ -211,7 +209,7 @@ When you modify any field:
 |-------------|--------------------------------------|
 | `Tab`       | Move to next field                   |
 | `Shift+Tab` | Move to previous field               |
-| `x`         | Show help for the focused rule field |
+| `F1`        | Show help for the focused rule field |
 | `Enter`     | Save all changes                     |
 | `Escape`    | Cancel editing                       |
 
@@ -245,7 +243,7 @@ If the application crashes or closes while editing:
 Each rule field has an associated help screen. To view help:
 
 1. Focus on a rule field (Scraper, Rewrite, URL Rewrite, Blocking, or Keep Rules)
-2. Press `x` to open the help screen
+2. Press `F1` to open the help screen
 3. Review the rule syntax and examples
 4. Press `Escape` to close the help screen
 
@@ -441,25 +439,25 @@ When you open an entry with `Enter`:
 - The entry's full content is displayed in a dedicated view
 - Use `J` and `K` (uppercase) to navigate to the next/previous entry in your current list
 - The order follows the current sort mode and grouping
-- Press `Escape` or `q` to return to the entry list
+- Press `Escape` or `b` to return to the entry list. `q` quits the application
 
 ### Entry Reader Actions
 
 In the entry reader, you can also:
 
-| Key       | Action                             |
-|-----------|------------------------------------|
-| `u`       | Mark the entry as unread           |
-| `f`       | Toggle star status                 |
-| `e`       | Save the entry                     |
-| `o`       | Open in your default browser       |
-| `d`       | Fetch the original article content |
-| `Shift+D` | Fetch it and save it on the server |
+| Key       | Action                              |
+|-----------|-------------------------------------|
+| `u`       | Mark the entry as unread            |
+| `f`       | Toggle star status                  |
+| `e`       | Save the entry                      |
+| `o`       | Open in your default browser        |
+| `d`       | Fetch the original article content  |
+| `Shift+D` | Fetch it and save it on the server  |
 | `w`       | Export the entry as a Markdown file |
-| `x`       | Open scraping rule helper for feed |
-| `i`       | Show system status                 |
-| `Shift+S` | Show TUI settings                  |
-| `?`       | Show keyboard help                 |
+| `x`       | Open scraping rule helper for feed  |
+| `i`       | Show system status                  |
+| `Shift+S` | Show TUI settings                   |
+| `?`       | Show keyboard help                  |
 
 ### Saving Original Articles
 
@@ -477,13 +475,13 @@ Files are saved in `~/Documents/miniflux`, with names such as `2026-12-28-articl
 
 ### Efficient Navigation
 
-1. **Use grouped mode** - Press `g` to group by feed for easier organization
+1. **Use grouped mode** - Press `w` to group by feed for easier organization
 2. **Collapse inactive feeds** - Press `h` to hide feeds you don't want to read right now
 3. **Sort by status** - Press `s` to quickly find unread entries
 
 ### Working with Many Entries
 
-1. **Filter by status** - Use `u` for unread or `t` for starred entries
+1. **Filter by status** - Use `g` then `u` for unread, or `g` then `b` for starred entries
 2. **Search efficiently** - Use `/` to filter loaded entries and `Shift+F` to search everything
 3. **Refresh and sync** - Use `r` or `Shift+R` to refresh feeds on server, then `,` to sync
 4. **Star for later** - Use `f` to bookmark entries for review later
@@ -502,16 +500,17 @@ Press `?` in the application at any time to see this same reference in a help sc
 ### Entry List View
 
 | Key        | Action                                           |
-|------------|---------------------------------------------------|
+|------------|--------------------------------------------------|
 | ↑/↓ or k/j | Navigate entries                                 |
 | Enter      | Open entry                                       |
 | m          | Toggle read/unread                               |
+| Shift+A    | Mark all listed entries as read                  |
 | f          | Toggle star                                      |
 | e          | Save entry to third-party service                |
 | s          | Cycle sort mode (date/feed/status)               |
-| g          | Toggle grouping by feed                          |
+| w          | Toggle grouping by feed                          |
 | Shift+C    | Toggle grouping by category                      |
-| Shift+G    | Expand all feeds/categories (when grouped)       |
+| Shift+L    | Expand all feeds/categories                      |
 | Shift+Z    | Collapse all feeds/categories (when grouped)     |
 | h or ←     | Collapse individual feed/category (when grouped) |
 | l or →     | Expand individual feed/category (when grouped)   |
@@ -519,10 +518,13 @@ Press `?` in the application at any time to see this same reference in a help sc
 | r          | Refresh current feed on server                   |
 | Shift+R    | Refresh all feeds on server                      |
 | ,          | Sync entries from server (fetch new)             |
-| u          | Show unread entries only                         |
-| t          | Show starred entries only                        |
+| g u        | Show unread entries                              |
+| g b        | Show starred entries                             |
+| g g        | Go to the top of the list                        |
+| Shift+G    | Go to the bottom of the list                     |
 | /          | Filter the loaded entries                        |
 | Shift+F    | Search all entries on the server                 |
+| g f        | Manage feeds                                     |
 | g Shift+C  | Manage categories                                |
 | Shift+H    | Toggle reading history view                      |
 | x          | Open scraping rule helper                        |
@@ -535,14 +537,17 @@ Press `?` in the application at any time to see this same reference in a help sc
 ### Entry Reader View
 
 | Key             | Action                             |
-|-----------------|-------------------------------------|
+|-----------------|------------------------------------|
 | ↑/↓ or k/j      | Scroll up/down                     |
 | PageUp/PageDown | Fast scroll                        |
 | J               | Next entry                         |
 | K               | Previous entry                     |
+| m               | Mark as read                       |
 | u               | Mark as unread                     |
 | f               | Toggle star                        |
 | e               | Save entry to third-party service  |
+| y               | Share: copy a public link          |
+| Shift+U         | Stop sharing                       |
 | o               | Open in browser                    |
 | d               | Fetch original content             |
 | Shift+D         | Fetch it and save it on the server |
@@ -559,21 +564,21 @@ Press `?` in the application at any time to see this same reference in a help sc
 ### Reading Today's News
 
 1. Start the application
-2. Press `u` to see only unread entries
+2. Press `g` then `u` to see only unread entries
 3. Use `j/k` to navigate, `Enter` to read
 4. Use `m` to mark entries as read as you go
 5. Use `f` to star important articles for later reading
 
 ### Organizing Feeds
 
-1. Press `g` to enable grouping by feed
+1. Press `w` to enable grouping by feed
 2. Press `h` on busy feeds you want to skip
 3. Press `l` on feeds you want to catch up on
 4. Navigate through visible entries with `j/k`
 
 ### Catching Up Quickly
 
-1. Press `u` for unread only
+1. Press `g` then `u` for unread only
 2. Press `s` twice to sort by status (unread first)
 3. Use `m` to mark entries as you review them
 4. Press `s` to change sort order as needed

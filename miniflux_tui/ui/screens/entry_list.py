@@ -1628,7 +1628,7 @@ class EntryListScreen(Screen):
         self._populate_list()
 
     def action_toggle_group_feed(self) -> None:
-        """Toggle grouping by feed (g key)."""
+        """Toggle grouping by feed (w key)."""
         # Disable category grouping when enabling feed grouping
         if not self.group_by_feed and self.group_by_category:
             self.group_by_category = False
@@ -1645,7 +1645,7 @@ class EntryListScreen(Screen):
         self._populate_list()
 
     def action_toggle_group_category(self) -> None:
-        """Toggle grouping by category (c key - Issue #54 - Category support)."""
+        """Toggle grouping by category (Shift+C - Issue #54 - Category support)."""
         if not self.categories:
             self.notify("No categories available", severity="warning")
             return

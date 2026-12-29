@@ -162,6 +162,8 @@ class EntryReaderScreen(Screen):
         # Scrolling
         Binding("j", "scroll_down", "Scroll Down", show=False),
         Binding("k", "scroll_up", "Scroll Up", show=False),
+        Binding("down", "scroll_down", "Scroll Down", show=False),
+        Binding("up", "scroll_up", "Scroll Up", show=False),
         Binding("pagedown", "page_down", "Page Down"),
         Binding("pageup", "page_up", "Page Up"),
         # Entry navigation (matches web interface)

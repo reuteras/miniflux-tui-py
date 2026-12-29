@@ -7,23 +7,22 @@ quickly between screens.
 ## Staying Updated
 
 - Press `r` to refresh the selected feed directly from the entry list.
-- Use `,` (comma) to refresh every feed when you want a full sync.
-- While a refresh is running you’ll see notifications showing progress; the list
-  automatically refreshes afterward.
+- Press `Shift+R` to refresh every feed on the server.
+- Press `,` (comma) afterwards to load the new entries into the list.
 
 ## Sorting And Grouping
 
 - Tap `s` to cycle through sort modes: date, feed, or status.
-- Toggle feed grouping with `g`; press `l` / `h` (or the arrow keys) to expand or
+- Toggle feed grouping with `w`; press `l` / `h` (or the arrow keys) to expand or
   collapse the focused feed.
-- When grouping is enabled, `Shift+G` expands every feed and `Shift+Z` collapses
+- When grouping is enabled, `Shift+L` expands every feed and `Shift+Z` collapses
   them.
 - If categories are available, press `Shift+C` to toggle category grouping—feed
   grouping is disabled automatically to keep the hierarchy predictable.
 
 ## Filtering Your Reading Queue
 
-- `u` filters to unread items, while `t` shows only starred entries.
+- `g` then `u` shows unread entries, while `g` then `b` shows starred entries.
 - `Enter` opens the reader and `J` / `K` step through entries using the current
   sort order.
 - Use `m` to toggle the read state and `f` to star or un-star an entry without
@@ -40,7 +39,7 @@ quickly between screens.
 
 Inside the entry reader, the following shortcuts mirror the list view:
 
-- `m` toggles read/unread, `f` toggles starred.
+- `m` marks as read, `u` marks as unread and `f` toggles starred.
 - `e` saves the entry using your configured third-party service.
 - `o` opens the entry in your default browser.
 - `d` fetches the original article, and `Shift+D` also saves it on the server.
