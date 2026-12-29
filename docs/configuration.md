@@ -30,7 +30,7 @@ read_color = "gray"
 - **name**: Choose between `"dark"` or `"light"` theme (default: `"dark"`)
   - `"dark"` - Dracula-inspired dark theme with high contrast
   - `"light"` - Solarized-inspired light theme
-  - Press `T` in the app to toggle between themes (applies on restart)
+  - Press `T` in the app to toggle between themes (applies at once)
 
 - **unread_color**: Color for unread entries (default: `"cyan"`)
 - **read_color**: Color for read entries (default: `"gray"`)
@@ -64,7 +64,7 @@ group_collapsed = false
   - `true` - Groups start collapsed
   - Applies to:
     - Initial startup when `default_group_by_feed = true`
-    - When toggling feed grouping with `g` key
+    - When toggling feed grouping with `w`
     - When toggling category grouping with `Shift+C`
   - Tip: Set to `true` for a cleaner view with many feeds/categories
 

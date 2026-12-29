@@ -626,7 +626,7 @@ default_group_by_feed = false
 
 # Default expand/collapse state when toggling group mode
 # true = groups start collapsed, false = groups start expanded (default: false)
-# Applies to both feed grouping (g key) and category grouping (c key)
+# Applies to both feed grouping (w key) and category grouping (Shift+C)
 group_collapsed = false
 
 [ui]
@@ -727,7 +727,7 @@ default_group_by_feed = true
 
 # Default expand/collapse state when toggling group mode
 # true = groups start collapsed, false = groups start expanded (default: false)
-# Applies to both feed grouping (g key) and category grouping (c key)
+# Applies to both feed grouping (w key) and category grouping (Shift+C)
 group_collapsed = false
 
 [ui]
