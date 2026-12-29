@@ -104,7 +104,7 @@ class HelpScreen(Screen):
             yield Static("  n               Create new category")
             yield Static("  e               Edit selected category name")
             yield Static("  d               Delete selected category")
-            yield Static("  Esc             Return to entry list\n")
+            yield Static("  b or Esc        Return to entry list\n")
 
             yield Static("[bold yellow]Entry Reader View[/bold yellow]")
             yield Static("[bold white]Navigation[/bold white]")

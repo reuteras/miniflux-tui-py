@@ -1660,7 +1660,7 @@ class EntryListScreen(Screen):
         if self.group_by_category:
             # Clear existing fold states so new groups use config default
             self.category_fold_state.clear()
-            self.notify("Grouping by category (use h/l to collapse/expand)")
+            self.notify("Grouping by category (h/l to collapse/expand, w to group by feed, C to stop)")
         else:
             self.notify("Category grouping disabled")
 

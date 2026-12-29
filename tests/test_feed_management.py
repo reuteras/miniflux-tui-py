@@ -432,26 +432,16 @@ class TestFeedManagementScreenMounted:
                 assert screen.list_view.children is not None
 
     async def test_populate_list_adds_feeds_to_screen(self) -> None:
-        """Test _populate_list method works correctly."""
-        screen = FeedManagementScreen()
-        screen.list_view = None  # Start with no list view
-        screen._populate_list()  # Should handle gracefully
-
-        # Now set list_view and test again
-        screen.list_view = ListView()
-        feeds = [
-            Feed(
-                id=i,
-                title=f"Feed {i}",
-                site_url=f"https://example{i}.com",
-                feed_url=f"https://example{i}.com/feed.xml",
-            )
-            for i in range(1, 3)
-        ]
-        screen.feeds = feeds
-        screen._populate_list()
-        # After populate, list should have items
-        assert screen.list_view is not None
+        """Test _populate_list replaces the items shown."""
+        app = FeedManagementTestApp(feeds=[Feed(id=1, title="Feed 1", site_url="", feed_url="")])
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            screen = cast(FeedManagementScreen, app.screen)
+            assert [item.feed.id for item in screen.query(FeedListItem)] == [1]
+            screen.feeds.append(Feed(id=2, title="Feed 2", site_url="", feed_url=""))
+            screen._populate_list()
+            await pilot.pause()
+            assert [item.feed.id for item in screen.query(FeedListItem)] == [1, 2]
 
     async def test_get_selected_feed_with_no_list_view(self) -> None:
         """Test _get_selected_feed returns None when no list_view."""

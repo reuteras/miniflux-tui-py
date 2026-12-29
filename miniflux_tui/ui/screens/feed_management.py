@@ -64,7 +64,8 @@ class FeedManagementScreen(Screen):
         Binding("d", "delete_feed", "Delete"),
         Binding("r", "refresh_feed", "Refresh"),
         Binding("enter", "view_details", "Details"),
-        Binding("escape", "back", "Back"),
+        Binding("b", "back", "Back"),
+        Binding("escape", "back", "Back", show=False),
     ]
 
     CSS = """
@@ -99,10 +100,11 @@ class FeedManagementScreen(Screen):
         """Initialize feed management screen.
 
         Args:
-            feeds: List of feeds to display
+            feeds: List of feeds to display. It is changed in place,
+                so that the rest of the app sees the changes
         """
         super().__init__(**kwargs)
-        self.feeds = feeds or []
+        self.feeds = feeds if feeds is not None else []
         self.list_view: ListView | None = None
 
     def compose(self) -> ComposeResult:
@@ -120,12 +122,18 @@ class FeedManagementScreen(Screen):
 
     def _populate_list(self) -> None:
         """Populate feed list with items."""
-        if not self.list_view:
+        if self.list_view is None:  # An empty ListView is false
             return
 
         self.list_view.clear()
         for feed in self.feeds:
             self.list_view.append(FeedListItem(feed))
+        self.call_after_refresh(self._select_first)
+
+    def _select_first(self) -> None:
+        """Select the first item, so that keys work without moving the cursor first."""
+        if self.list_view is not None and self.list_view.index is None and self.list_view.children:
+            self.list_view.index = 0
 
     def _get_selected_feed(self) -> Feed | None:
         """Get currently selected feed.
@@ -179,7 +187,7 @@ class FeedManagementScreen(Screen):
                 feed = await client.create_feed(url)
                 self.feeds.append(feed)
                 self._populate_list()
-                self.app.notify(f"Feed '{feed.title}' added successfully")
+                self.app.notify(f"Feed '{feed.title}' added successfully", markup=False)
             except ValueError as e:
                 # Log full error for debugging
                 self.app.log(f"ValueError creating feed: {e}")
@@ -225,7 +233,7 @@ class FeedManagementScreen(Screen):
                 await client.delete_feed(feed.id)
                 self.feeds.remove(feed)
                 self._populate_list()
-                self.app.notify(f"Feed '{feed.title}' deleted")
+                self.app.notify(f"Feed '{feed.title}' deleted", markup=False)
             except Exception as e:
                 # Log full error for debugging
                 self.app.log(f"Error deleting feed: {e}")
@@ -245,12 +253,16 @@ class FeedManagementScreen(Screen):
 
             try:
                 await client.refresh_feed(feed.id)
-                self.app.notify(f"Feed '{feed.title}' refreshed")
+                self.app.notify(f"Feed '{feed.title}' refreshed", markup=False)
             except Exception as e:
                 # Log full error for debugging
                 self.app.log(f"Error refreshing feed: {e}")
                 # Show safe message to user
                 self.app.notify(sanitize_error_message(e, "refreshing feed"), severity="error")
+
+    def on_list_view_selected(self, _event: ListView.Selected) -> None:
+        """Show the details when the list handles Enter or a click."""
+        self.action_view_details()
 
     def action_view_details(self) -> None:
         """View details of selected feed (TODO: implement feed details screen)."""
@@ -267,7 +279,7 @@ Errors: {feed.parsing_error_count}
 Last checked: {feed.checked_at or "Never"}
 Status: {"Disabled" if feed.disabled else "Active"}"""
 
-        self.app.notify(detail_text)
+        self.app.notify(detail_text, markup=False)
 
     def action_cursor_down(self) -> None:
         """Move cursor down in feed list."""
