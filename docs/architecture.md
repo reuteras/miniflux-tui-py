@@ -453,9 +453,12 @@ Ideas that are not started, in rough priority order. Open an issue before workin
 
 ### Needs design
 
-1. **Custom keybindings**: let users change keys in the config file
-2. **Local cache and offline mode**: read cached entries without a connection
-3. **Large lists**: virtual scrolling for thousands of entries
+1. **Local cache and offline mode**: read cached entries without a connection
+2. **Large lists**: sorting and grouping take a few seconds from about 1,000 entries, because every entry is a separate widget
+
+### Decided against
+
+- **Custom keybindings**: too much code to maintain for what it adds
 
 ### Server version support
 

@@ -1324,6 +1324,7 @@ class EntryListScreen(Screen):
                 # Unrecognized g-command, cancel mode
                 pass
             event.prevent_default()
+            event.stop()  # Otherwise the key's own binding runs too
         else:
             await super()._on_key(event)
 
