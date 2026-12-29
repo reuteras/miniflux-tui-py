@@ -113,6 +113,16 @@ jobs:
             --tag "${STEPS_VERSION_OUTPUTS_VERSION}" \
             --output CHANGELOG.md
 
+      # Without the key, create-github-app-token falls back to OIDC and fails with a
+      # misleading 401, e.g. when the renovate environment has been deleted and recreated empty.
+      - name: Check that the GitHub App private key is available
+        env:
+          APP_PRIVATE_KEY: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+        run: |
+          if [ -z "${APP_PRIVATE_KEY}" ]; then
+            echo "::error::RENOVATE_APP_PRIVATE_KEY is empty. Add it to the renovate environment (limited to main)."
+            exit 1
+          fi
       # Short-lived token from the GitHub App that is shared with Renovate.
       # Unlike GITHUB_TOKEN, pushes and PRs made with it trigger workflows.
       - id: app-token
@@ -306,6 +316,16 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           persist-credentials: false
 
+      # Without the key, create-github-app-token falls back to OIDC and fails with a
+      # misleading 401, e.g. when the renovate environment has been deleted and recreated empty.
+      - name: Check that the GitHub App private key is available
+        env:
+          APP_PRIVATE_KEY: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+        run: |
+          if [ -z "${APP_PRIVATE_KEY}" ]; then
+            echo "::error::RENOVATE_APP_PRIVATE_KEY is empty. Add it to the renovate environment (limited to main)."
+            exit 1
+          fi
       # Short-lived token from the GitHub App that is shared with Renovate.
       # Unlike GITHUB_TOKEN, pushes and PRs made with it trigger workflows.
       - id: app-token
